@@ -6,10 +6,10 @@ dotenv.config({ path: '.env.test' });
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const email = process.env.TEST_USER_EMAIL || 'paulmspessoa@gmail.com';
+const email = process.env.TEST_USER_EMAIL;
 
-if (!supabaseUrl || !serviceRoleKey) {
-  console.error('VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be defined in .env.test');
+if (!supabaseUrl || !serviceRoleKey || !email) {
+  console.error('VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and TEST_USER_EMAIL must be defined in .env.test');
   process.exit(1);
 }
 
