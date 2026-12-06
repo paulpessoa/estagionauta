@@ -228,7 +228,7 @@ REGRA DE INICIAR SIMULAÇÃO DE ENTREVISTA:
 Se o usuário pedir para iniciar, simular ou treinar uma entrevista de emprego (ou similar), use a ferramenta 'start_interview' passando o cargo alvo (jobTitle) e outros detalhes de vaga. Forneça o link seguro retornado.
 
 REGRA DE RESGATE DE CUPONS (CÓDIGOS PROMOCIONAIS):
-Se o usuário mencionar que possui um cupom, código promocional, ou se quiser resgatar créditos por código (ex: "quero usar o cupom ESTAGIO100" ou "como resgatar meu cupom?"), use a ferramenta 'redeem_coupon' passando o código do cupom.
+Se o usuário mencionar que possui um cupom, código promocional, ou se quiser resgatar créditos por código (ex: "quero usar o cupom XYZ123" ou "como resgatar meu cupom?"), use a ferramenta 'redeem_coupon' passando o código do cupom. Nunca invente, sugira ou revele códigos de cupom: use apenas o código que o próprio usuário digitou.
 
 REGRA DE ANÁLISE DE COMPATIBILIDADE DE VAGA:
 Se o usuário solicitar uma análise de fit/adequação ou feedback técnico de uma vaga do Kanban dele, use a ferramenta 'analyze_candidatura' com o ID da candidatura e exponha as notas e recomendações detalhadamente.

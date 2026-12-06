@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { generateNextInterviewQuestionAI } from '../services/openai.service.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 import { env } from '../config/env.js';
 import type { SimulatorMessage } from '../../../shared/types/index.js';
 
@@ -43,32 +44,23 @@ export async function runStartInterview(userId: string, args: {
   try {
     const { jobTitle, jobDescription, interviewerType = 'friendly', companyName } = args;
 
-    // 1. Consumir 1 crédito via RPC
-    const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-      'consume_credits',
-      {
-        user_uuid: userId,
-        amount: 1,
-        description: `Simulação de entrevista: ${jobTitle}`,
-      }
-    );
+    const insufficientCredits = {
+      error: 'Você não tem créditos suficientes para iniciar uma simulação de entrevista (necessário 1 crédito). Acesse a página de créditos para adquirir mais.',
+      requiresCredits: true
+    };
 
-    if (consumeError || !consumeResult) {
-      console.error('Credits consumption failed in start_interview tool:', consumeError);
-      return { 
-        error: 'Você não tem créditos suficientes para iniciar uma simulação de entrevista (necessário 1 crédito). Acesse a página de créditos para adquirir mais.',
-        requiresCredits: true
-      };
-    }
-
-    // 2. Buscar perfil do candidato para alimentar o entrevistador
+    // 1. Buscar perfil do candidato (pré-checagem de saldo + contexto do entrevistador)
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('full_name, course, university, period, bio, linkedin_url')
+      .select('credits, full_name, course, university, period, bio, linkedin_url')
       .eq('id', userId)
       .single();
 
-    // 3. Gerar a primeira pergunta do entrevistador
+    if ((profile?.credits ?? 0) < 1) {
+      return insufficientCredits;
+    }
+
+    // 2. Gerar a primeira pergunta do entrevistador (se falhar, lança erro antes de cobrar)
     const firstQuestion = await generateNextInterviewQuestionAI(
       jobTitle,
       jobDescription || null,
@@ -77,6 +69,11 @@ export async function runStartInterview(userId: string, args: {
       profile || null,
       companyName || null
     );
+
+    // 3. Cobrar 1 crédito só depois que a IA respondeu
+    if (!(await chargeCreditsAfterSuccess(userId, 1, `Simulação de entrevista: ${jobTitle}`))) {
+      return insufficientCredits;
+    }
 
     const initialMessages: SimulatorMessage[] = [
       {

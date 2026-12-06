@@ -5,6 +5,7 @@ import { authMiddleware, type Env } from '../middleware/auth.middleware.js';
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { generateResumeAI } from '../services/openai.service.js';
 import { getUserDecryptedKeys } from '../services/crypto.service.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 
 const app = new Hono<Env>();
 
@@ -136,40 +137,31 @@ app.post('/', authMiddleware, zValidator('json', generateResumeSchema), async (c
       return c.json({ error: 'Erro ao verificar créditos do usuário' }, 500);
     }
 
-    let creditsUsed = 1;
-    if (!hasGeminiKey) {
-      if (profile.credits < 1) {
-        return c.json(
-          {
-            error: 'Créditos insuficientes',
-            requiredCredits: 1,
-            availableCredits: profile.credits,
-            message: 'Você precisa de pelo menos 1 crédito para gerar um currículo.',
-          },
-          402
-        );
-      }
-
-      // 2. Consume credit
-      const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-        'consume_credits',
+    if (!hasGeminiKey && profile.credits < 1) {
+      return c.json(
         {
-          user_uuid: user.id,
-          amount: 1,
-          description: `Geração de currículo: ${body.jobTitle || 'Profissional'}`,
-        }
+          error: 'Créditos insuficientes',
+          requiredCredits: 1,
+          availableCredits: profile.credits,
+          message: 'Você precisa de pelo menos 1 crédito para gerar um currículo.',
+        },
+        402
       );
-
-      if (consumeError || !consumeResult) {
-        console.error('Credits consumption error:', consumeError);
-        return c.json({ error: 'Erro ao processar cobrança de créditos' }, 500);
-      }
-    } else {
-      creditsUsed = 0;
     }
 
-    // 3. Call OpenAI service to generate
+    // 2. Call OpenAI service to generate (a failure throws before any charge)
     const content = await generateResumeAI(body, hasGeminiKey ? { apiKey: keys.geminiKey, provider: 'gemini' } : undefined);
+
+    // 3. Charge the credit only now that the resume exists
+    let creditsUsed = 0;
+    if (!hasGeminiKey) {
+      const charged = await chargeCreditsAfterSuccess(user.id, 1, `Geração de currículo: ${body.jobTitle || 'Profissional'}`);
+      if (!charged) {
+        return c.json({ error: 'Créditos insuficientes', requiredCredits: 1 }, 402);
+      }
+      creditsUsed = 1;
+    }
+
     const title = body.jobTitle ? `Currículo - ${body.jobTitle}` : `Currículo - ${body.fullName}`;
 
     // 4. Save to database
@@ -201,7 +193,7 @@ app.post('/', authMiddleware, zValidator('json', generateResumeSchema), async (c
       profileData: resumeData.profile_data,
       content: resumeData.content,
       createdAt: resumeData.created_at,
-      remainingCredits: hasGeminiKey ? profile.credits : profile.credits - 1,
+      remainingCredits: profile.credits - creditsUsed,
     }, 201);
 
   } catch (err) {

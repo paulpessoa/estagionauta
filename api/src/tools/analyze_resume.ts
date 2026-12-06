@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { analyzeResumeAI } from '../services/openai.service.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 
 export const analyzeResumeDefinition = {
   type: 'function' as const,
@@ -68,25 +69,16 @@ export async function runAnalyzeResume(userId: string, args: {
       };
     }
 
-    // 3. Consume credits using atomic RPC
-    const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-      'consume_credits',
-      {
-        user_uuid: userId,
-        amount: 3,
-        description: 'Análise de currículo via Rover Assistente',
-      }
-    );
-
-    if (consumeError || !consumeResult) {
-      return { error: 'Erro ao deduzir créditos para a análise de currículo.' };
-    }
-
-    // 4. Run AI analysis
+    // 3. Run AI analysis (a failure throws before any charge)
     const analysis = await analyzeResumeAI({
       resumeText: textToAnalyze,
       jobDescription: args.jobDescription,
     });
+
+    // 4. Charge credits only now that the analysis exists
+    if (!(await chargeCreditsAfterSuccess(userId, 3, 'Análise de currículo via Rover Assistente'))) {
+      return { error: 'Erro ao deduzir créditos para a análise de currículo.' };
+    }
 
     // 5. Save to curriculum_analysis table
     const { data: insertData, error: saveError } = await supabaseAdmin
