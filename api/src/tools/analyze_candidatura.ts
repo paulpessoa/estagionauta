@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { env } from '../config/env.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 
 const getLlmClient = () => {
   if (env.GEMINI_API_KEY) {
@@ -99,21 +100,7 @@ Descrição/Requisitos da Vaga: ${app.description || 'Não informado'}
 Anotações do Usuário: ${app.notes || 'Nenhuma'}
 `;
 
-    // 4. Consumir 2 créditos via RPC
-    const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-      'consume_credits',
-      {
-        user_uuid: userId,
-        amount: 2,
-        description: `Análise de compatibilidade: ${app.position} na ${app.company}`,
-      }
-    );
-
-    if (consumeError || !consumeResult) {
-      return { error: 'Erro ao debitar créditos para a análise.' };
-    }
-
-    // 5. Chamar a LLM
+    // 4. Chamar a LLM (a cobrança só acontece depois de uma resposta válida)
     const client = getLlmClient();
     const model = env.GEMINI_API_KEY 
       ? 'gemini-3.8-flash' 
@@ -155,6 +142,16 @@ Por favor, analise a compatibilidade e retorne EXCLUSIVAMENTE um objeto JSON no 
     }
 
     const analysisResult = JSON.parse(rawContent);
+
+    // 5. Consumir 2 créditos via RPC, só agora que a análise existe
+    const charged = await chargeCreditsAfterSuccess(
+      userId,
+      2,
+      `Análise de compatibilidade: ${app.position} na ${app.company}`
+    );
+    if (!charged) {
+      return { error: 'Erro ao debitar créditos para a análise.' };
+    }
 
     // Salvar feedback e score na própria candidatura para enriquecer o Kanban!
     // A tabela kanban_applications possui colunas de feedbacks e status_history. Podemos concatenar ou salvar.

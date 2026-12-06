@@ -23,6 +23,9 @@ services:
         value: https://estagionauta.com.br
       - key: BREVO_SENDER_EMAIL
         value: contato@estagionauta.com.br
+      # Opcional: origens extras do CORS (ex.: preview da Vercel), separadas por vírgula
+      - key: CORS_EXTRA_ORIGINS
+        sync: false
       # Segredos configurados no painel do Render (Environment)
       - key: SUPABASE_URL
         sync: false

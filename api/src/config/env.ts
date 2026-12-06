@@ -32,6 +32,11 @@ const envSchema = z.object({
   MENVO_SUPABASE_ACCESS_TOKEN: z.string().optional(),
   MENVO_JOTFORM_API_KEY: z.string().optional(),
   BYOK_ENCRYPTION_KEY: z.string().default(DEV_BYOK_ENCRYPTION_KEY),
+  // Comma-separated extra CORS origins (e.g. a fixed Vercel preview URL). Exact match only.
+  CORS_EXTRA_ORIGINS: z
+    .string()
+    .default('')
+    .transform((val) => val.split(',').map((origin) => origin.trim()).filter(Boolean)),
 });
 
 const parseEnv = () => {

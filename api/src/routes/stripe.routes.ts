@@ -19,6 +19,17 @@ const PLANS = {
 
 type PlanId = keyof typeof PLANS;
 
+/**
+ * Tells whether a Checkout Session has actually been settled.
+ *
+ * Why: 'paid' covers card/PIX, and 'no_payment_required' covers a 100% promotion
+ * code (total 0), which Stripe never marks as 'paid'. Anything else ('unpaid', used
+ * by delayed methods before the money arrives) must not grant credits.
+ */
+function isSessionSettled(session: Stripe.Checkout.Session): boolean {
+  return session.payment_status === 'paid' || session.payment_status === 'no_payment_required';
+}
+
 const checkoutSchema = z.object({
   planId: z.enum(['cosmonauta', 'astronauta']),
 });
@@ -73,8 +84,16 @@ app.post('/webhook', async (c) => {
     return c.json({ error: `Webhook Error: ${err.message}` }, 400);
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
+  // `checkout.session.completed` also fires for delayed payment methods (e.g. boleto)
+  // with payment_status 'unpaid'; crediting there would hand out credits before the
+  // money arrives. Those sessions are credited later by `async_payment_succeeded`.
+  // add_credits is idempotent per payment intent, so receiving both events is safe.
+  const isCreditableEvent =
+    event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded';
+  const eventSession = isCreditableEvent ? (event.data.object as Stripe.Checkout.Session) : null;
+
+  if (eventSession && isSessionSettled(eventSession)) {
+    const session = eventSession;
     const { userId, credits, planId } = session.metadata || {};
 
     if (!userId || !credits) {
@@ -110,12 +129,20 @@ app.get('/plans', (c) => {
   );
 });
 
-// POST /api/stripe/verify-session - Verify checkout session details for success page
+// POST /api/stripe/verify-session - Verify checkout session details for success page.
+// Read-only: credits are granted only by the signed webhook above, never here.
 app.post('/verify-session', authMiddleware, zValidator('json', z.object({ sessionId: z.string() })), async (c) => {
   const { sessionId } = c.req.valid('json');
+  const user = c.get('user');
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
-    if (session.payment_status === 'paid') {
+    // Only the buyer may read a session: without this, any logged-in user holding a
+    // session id (shared link, browser history, logs) could see another user's purchase.
+    // Same 404 as an unknown id so the endpoint does not confirm that the session exists.
+    if (session.metadata?.userId !== user.id) {
+      return c.json({ error: 'Sessão de pagamento não encontrada' }, 404);
+    }
+    if (isSessionSettled(session)) {
       const planId = session.metadata?.planId;
       const credits = session.metadata?.credits ? parseInt(session.metadata.credits, 10) : 0;
       const plan = planId ? PLANS[planId as PlanId] : null;

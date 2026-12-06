@@ -59,6 +59,27 @@ const mockFetch = vi.fn().mockResolvedValue({
 });
 global.fetch = mockFetch as any;
 
+/** Mocks the user_profiles read and the interview_simulations insert used by start_interview. */
+function mockInterviewTables(credits: number) {
+  const mockSingleProfile = vi.fn().mockResolvedValue({ data: { full_name: 'John Doe', credits }, error: null });
+  const mockEqProfile = vi.fn().mockReturnValue({ single: mockSingleProfile });
+  const mockSelectProfile = vi.fn().mockReturnValue({ eq: mockEqProfile });
+
+  const mockSingleInsert = vi.fn().mockResolvedValue({ data: { id: 'sim-123' }, error: null });
+  const mockSelectInsert = vi.fn().mockReturnValue({ single: mockSingleInsert });
+  const mockInsert = vi.fn().mockReturnValue({ select: mockSelectInsert });
+
+  vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
+    if (tableName === 'user_profiles') {
+      return { select: mockSelectProfile } as any;
+    }
+    if (tableName === 'interview_simulations') {
+      return { insert: mockInsert } as any;
+    }
+    return {} as any;
+  });
+}
+
 describe('Sprint 1 Rover Tools Tests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -89,23 +110,7 @@ describe('Sprint 1 Rover Tools Tests', () => {
     it('consumes credit and returns simulation url', async () => {
       vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
 
-      const mockSingleProfile = vi.fn().mockResolvedValue({ data: { full_name: 'John Doe' }, error: null });
-      const mockEqProfile = vi.fn().mockReturnValue({ single: mockSingleProfile });
-      const mockSelectProfile = vi.fn().mockReturnValue({ eq: mockEqProfile });
-
-      const mockSingleInsert = vi.fn().mockResolvedValue({ data: { id: 'sim-123' }, error: null });
-      const mockSelectInsert = vi.fn().mockReturnValue({ single: mockSingleInsert });
-      const mockInsert = vi.fn().mockReturnValue({ select: mockSelectInsert });
-
-      vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
-        if (tableName === 'user_profiles') {
-          return { select: mockSelectProfile } as any;
-        }
-        if (tableName === 'interview_simulations') {
-          return { insert: mockInsert } as any;
-        }
-        return {} as any;
-      });
+      mockInterviewTables(5);
 
       const result = await runStartInterview('user-123', { jobTitle: 'QA Intern' });
 
@@ -114,12 +119,35 @@ describe('Sprint 1 Rover Tools Tests', () => {
       expect(result.url).toContain('/simulador-entrevistas?id=sim-123');
       expect(supabaseAdmin.rpc).toHaveBeenCalledWith('consume_credits', expect.any(Object));
     });
+
+    it('does not charge credits when the AI call fails', async () => {
+      const { generateNextInterviewQuestionAI } = await import('../services/openai.service.js');
+      vi.mocked(generateNextInterviewQuestionAI).mockRejectedValueOnce(new Error('AI provider down'));
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
+      mockInterviewTables(5);
+
+      const result = await runStartInterview('user-123', { jobTitle: 'QA Intern' });
+
+      expect(result.error).toContain('AI provider down');
+      expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('consume_credits', expect.any(Object));
+    });
+
+    it('refuses before calling the AI when the balance is zero', async () => {
+      const { generateNextInterviewQuestionAI } = await import('../services/openai.service.js');
+      mockInterviewTables(0);
+
+      const result = await runStartInterview('user-123', { jobTitle: 'QA Intern' });
+
+      expect(result.requiresCredits).toBe(true);
+      expect(generateNextInterviewQuestionAI).not.toHaveBeenCalled();
+      expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
+    });
   });
 
   describe('redeem_coupon tool', () => {
     it('redeems coupon and adds credits successfully', async () => {
       const mockSingleCoupon = vi.fn().mockResolvedValue({ 
-        data: { code: 'ESTAGIO100', credits: 10, used_count: 0, max_uses: null, expires_at: null }, 
+        data: { code: 'CUPOMTESTE', credits: 10, used_count: 0, max_uses: null, expires_at: null }, 
         error: null 
       });
       const mockEqCoupon = vi.fn().mockReturnValue({ single: mockSingleCoupon });
@@ -153,14 +181,14 @@ describe('Sprint 1 Rover Tools Tests', () => {
 
       vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
 
-      const result = await runRedeemCoupon('user-123', { code: 'ESTAGIO100' });
+      const result = await runRedeemCoupon('user-123', { code: 'CUPOMTESTE' });
 
       expect(result.success).toBe(true);
       expect(result.creditsAdded).toBe(10);
       expect(supabaseAdmin.rpc).toHaveBeenCalledWith('add_credits', {
         user_uuid: 'user-123',
         amount: 10,
-        description: 'Resgate do cupom promocional: ESTAGIO100'
+        description: 'Resgate do cupom promocional: CUPOMTESTE'
       });
     });
 

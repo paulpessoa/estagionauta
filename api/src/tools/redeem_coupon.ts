@@ -10,7 +10,7 @@ export const redeemCouponDefinition = {
       properties: {
         code: {
           type: 'string',
-          description: 'O código do cupom a ser resgatado (ex: "ESTAGIO100", "BOASVINDAS").'
+          description: 'O código do cupom a ser resgatado, exatamente como o usuário informou. Nunca sugira códigos ao usuário.'
         }
       },
       required: ['code']
