@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { structuredLogger } from './middleware/structuredLogger.middleware.js';
 import { rateLimiter } from './middleware/rateLimit.middleware.js';
+import { env } from './config/env.js';
 import stripeRoutes from './routes/stripe.routes.js';
 import creditsRoutes from './routes/credits.routes.js';
 import analysisRoutes from './routes/analysis.routes.js';
@@ -30,21 +31,29 @@ app.use('*', structuredLogger());
 app.use('/api/*', rateLimiter(rateLimitRules));
 
 
+/**
+ * Exact list of browser origins allowed to call the API.
+ *
+ * Why: the previous rule accepted any `*.vercel.app` origin with credentials, and
+ * anyone can deploy a Vercel app, so any third-party site could call the API from a
+ * visitor's browser. Localhost is only allowed outside production. Vercel preview
+ * URLs (or any other host) must now be listed explicitly in CORS_EXTRA_ORIGINS.
+ */
+const allowedOrigins = new Set<string>([
+  'https://estagionauta.com.br',
+  'https://www.estagionauta.com.br',
+  ...(env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:5173', 'http://localhost:8080', 'http://localhost:3000', 'http://localhost:3001']),
+  ...(env.CORS_EXTRA_ORIGINS ?? []),
+]);
+
 // Configure CORS
 app.use(
   '/api/*',
   cors({
     origin: (origin) => {
-      if (!origin) return 'https://estagionauta.com.br';
-      const allowedOrigins = [
-        'https://estagionauta.com.br',
-        'https://www.estagionauta.com.br',
-        'http://localhost:5173',
-        'http://localhost:8080',
-        'http://localhost:3000',
-        'http://localhost:3001',
-      ];
-      if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      if (origin && allowedOrigins.has(origin)) {
         return origin;
       }
       return 'https://estagionauta.com.br';

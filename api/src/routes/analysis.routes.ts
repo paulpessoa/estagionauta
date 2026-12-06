@@ -5,6 +5,7 @@ import { authMiddleware, type Env } from '../middleware/auth.middleware.js';
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { analyzeResumeAI, type AnalysisOutput, generateRecessoCommentAI } from '../services/openai.service.js';
 import { getUserDecryptedKeys } from '../services/crypto.service.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 
 const app = new Hono<Env>();
 
@@ -76,39 +77,19 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
       return c.json({ error: 'Erro ao verificar créditos do usuário' }, 500);
     }
 
-    let creditsUsed = 3;
-    if (!hasGeminiKey) {
-      if (profile.credits < 3) {
-        return c.json(
-          {
-            error: 'Créditos insuficientes',
-            requiredCredits: 3,
-            availableCredits: profile.credits,
-            message: 'Você precisa de 3 créditos para realizar uma análise de currículo.',
-          },
-          402
-        );
-      }
-
-      // 2. Consume credits using atomic RPC
-      const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-        'consume_credits',
+    if (!hasGeminiKey && profile.credits < 3) {
+      return c.json(
         {
-          user_uuid: user.id,
-          amount: 3,
-          description: 'Análise de currículo com IA',
-        }
+          error: 'Créditos insuficientes',
+          requiredCredits: 3,
+          availableCredits: profile.credits,
+          message: 'Você precisa de 3 créditos para realizar uma análise de currículo.',
+        },
+        402
       );
-
-      if (consumeError || !consumeResult) {
-        console.error('Credits consumption error:', consumeError);
-        return c.json({ error: 'Erro ao processar cobrança de créditos' }, 500);
-      }
-    } else {
-      creditsUsed = 0;
     }
 
-    // 3. Request analysis from OpenAI or use fallback
+    // 2. Request analysis from OpenAI or use fallback
     let analysisResult: AnalysisOutput;
     let usedFallback = false;
 
@@ -123,6 +104,17 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
       console.error('OpenAI call failed, using fallback generator:', aiErr);
       analysisResult = generateFallbackAnalysis(resumeText, currentSituation);
       usedFallback = true;
+    }
+
+    // 3. Charge only when the AI actually answered: the fallback is a heuristic
+    // produced because the AI call failed, so it must not cost credits.
+    let creditsUsed = 0;
+    if (!hasGeminiKey && !usedFallback) {
+      const charged = await chargeCreditsAfterSuccess(user.id, 3, 'Análise de currículo com IA');
+      if (!charged) {
+        return c.json({ error: 'Créditos insuficientes', requiredCredits: 3 }, 402);
+      }
+      creditsUsed = 3;
     }
 
     const email = user.email || '';
@@ -157,7 +149,7 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
       analysis: analysisResult,
       usedFallback,
       creditsUsed,
-      remainingCredits: hasGeminiKey ? profile.credits : profile.credits - 3,
+      remainingCredits: profile.credits - creditsUsed,
     });
   } catch (err) {
     console.error('Analysis error:', err);
@@ -269,39 +261,19 @@ app.post('/recesso-comment', authMiddleware, zValidator('json', recessoCommentSc
       return c.json({ error: 'Erro ao verificar créditos do usuário' }, 500);
     }
 
-    let creditsUsed = 1;
-    if (!hasGeminiKey) {
-      if (profile.credits < 1) {
-        return c.json(
-          {
-            error: 'Créditos insuficientes',
-            requiredCredits: 1,
-            availableCredits: profile.credits,
-            message: 'Você precisa de pelo menos 1 crédito para gerar o comentário da IA.',
-          },
-          402
-        );
-      }
-
-      // 2. Consume 1 credit
-      const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-        'consume_credits',
+    if (!hasGeminiKey && profile.credits < 1) {
+      return c.json(
         {
-          user_uuid: user.id,
-          amount: 1,
-          description: 'Comentário da IA na calculadora de recesso',
-        }
+          error: 'Créditos insuficientes',
+          requiredCredits: 1,
+          availableCredits: profile.credits,
+          message: 'Você precisa de pelo menos 1 crédito para gerar o comentário da IA.',
+        },
+        402
       );
-
-      if (consumeError || !consumeResult) {
-        console.error('Credits consumption error for recess comment:', consumeError);
-        return c.json({ error: 'Erro ao processar cobrança de créditos' }, 500);
-      }
-    } else {
-      creditsUsed = 0;
     }
 
-    // 3. Generate AI comment using Gemini
+    // 2. Generate AI comment using Gemini (a failure throws before any charge)
     const comment = await generateRecessoCommentAI({
       startDate,
       endDate: endDate || undefined,
@@ -312,11 +284,21 @@ app.post('/recesso-comment', authMiddleware, zValidator('json', recessoCommentSc
       valorRecesso,
     }, hasGeminiKey ? { apiKey: keys.geminiKey, provider: 'gemini' } : undefined);
 
+    // 3. Charge 1 credit only now that the comment exists
+    let creditsUsed = 0;
+    if (!hasGeminiKey) {
+      const charged = await chargeCreditsAfterSuccess(user.id, 1, 'Comentário da IA na calculadora de recesso');
+      if (!charged) {
+        return c.json({ error: 'Créditos insuficientes', requiredCredits: 1 }, 402);
+      }
+      creditsUsed = 1;
+    }
+
     return c.json({
       success: true,
       comment,
       creditsUsed,
-      remainingCredits: hasGeminiKey ? profile.credits : profile.credits - 1,
+      remainingCredits: profile.credits - creditsUsed,
     });
   } catch (err: any) {
     console.error('Recesso comment error:', err);

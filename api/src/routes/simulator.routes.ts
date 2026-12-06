@@ -5,6 +5,7 @@ import { authMiddleware } from '../middleware/auth.middleware.js';
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { generateNextInterviewQuestionAI, generateInterviewFeedbackAI } from '../services/openai.service.js';
 import { getUserDecryptedKeys } from '../services/crypto.service.js';
+import { chargeCreditsAfterSuccess } from '../services/credits.service.js';
 import type { SimulatorMessage, InterviewSimulation } from '../../../shared/types/index.js';
 import OpenAI from 'openai';
 import { env } from '../config/env.js';
@@ -90,31 +91,18 @@ app.post('/start', authMiddleware, zValidator('json', startSimulationSchema), as
         ? { apiKey: keys.geminiKey, provider: 'gemini' as const } 
         : undefined;
 
-    // 1. Consume 1 credit if no custom key
-    if (!hasCustomKey) {
-      const { data: consumeResult, error: consumeError } = await supabaseAdmin.rpc(
-        'consume_credits',
-        {
-          user_uuid: user.id,
-          amount: 1,
-          description: 'Simulação de entrevista',
-        }
-      );
-
-      if (consumeError || !consumeResult) {
-        console.error('Credits consumption error:', consumeError);
-        return c.json({ error: 'Créditos insuficientes para iniciar a simulação' }, 402);
-      }
-    }
-
-    // Fetch user profile to feed the AI interviewer
+    // 1. Fetch user profile (balance pre-check + context for the AI interviewer)
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('full_name, course, university, period, bio, linkedin_url')
+      .select('credits, full_name, course, university, period, bio, linkedin_url')
       .eq('id', user.id)
       .single();
 
-    // 2. Generate the first question from the AI interviewer
+    if (!hasCustomKey && (profile?.credits ?? 0) < 1) {
+      return c.json({ error: 'Créditos insuficientes para iniciar a simulação' }, 402);
+    }
+
+    // 2. Generate the first question from the AI interviewer (a failure throws before any charge)
     const firstQuestion = await generateNextInterviewQuestionAI(
       job_title,
       job_description || null,
@@ -124,6 +112,14 @@ app.post('/start', authMiddleware, zValidator('json', startSimulationSchema), as
       company_name || null,
       aiOptions
     );
+
+    // 3. Charge 1 credit only now that the interview actually started
+    if (!hasCustomKey) {
+      const charged = await chargeCreditsAfterSuccess(user.id, 1, 'Simulação de entrevista');
+      if (!charged) {
+        return c.json({ error: 'Créditos insuficientes para iniciar a simulação' }, 402);
+      }
+    }
 
     const initialMessages: SimulatorMessage[] = [
       {
