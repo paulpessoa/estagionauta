@@ -1,10 +1,22 @@
+**English** | [Português](README.pt-BR.md)
+
+<p align="center">
+  <img src="public/logo.png" alt="Estagionauta logo" height="72" />
+</p>
+
 # Estagionauta
 
-[Versão em português](README.pt-BR.md)
+> **Your mission to the ideal internship.** An AI-assisted career toolkit for Brazilian university and technical-school students: resume analysis, interview simulation, application tracking, internship-law tools and an agent ("Rover") that can act on your account.
 
-Web app for Brazilian students looking for an internship. It gathers resume analysis, interview practice with AI, a directory of internship agencies, an application board and a calculator for the paid recess defined by the Brazilian internship law (Lei 11.788/2008). The interface is in Portuguese.
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Hono](https://img.shields.io/badge/Hono-4-E36002?logo=hono&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3FCF8E?logo=supabase&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)
 
-Live at [estagionauta.com.br](https://estagionauta.com.br).
+**Live:** [estagionauta.com.br](https://estagionauta.com.br)
 
 ## Screenshots
 
@@ -15,82 +27,219 @@ Live at [estagionauta.com.br](https://estagionauta.com.br).
 | ![Recess calculator, desktop](docs/screenshots/recess-calculator-desktop.png) | <img src="docs/screenshots/recess-calculator-mobile.png" alt="Recess calculator, mobile" width="260"> |
 | ![Pricing, desktop](docs/screenshots/pricing-desktop.png) | <img src="docs/screenshots/pricing-mobile.png" alt="Pricing, mobile" width="260"> |
 
-## What it does
+## About / Problem
 
-- **Resume analysis**: PDF upload, optional target job, structured AI feedback.
-- **Resume generator**: builds a resume from profile data.
-- **Interview simulator**: text and voice, with a final report.
-- **Rover**: an assistant with server-side tool calling (profile, credits, applications, reminders, agencies, coupons).
-- **Agency directory**: search by state, city and type, with moderated reviews.
-- **Application board**: Kanban with reminders.
-- **Recess calculator**.
-- **Credits**: paid through Stripe Checkout, plus coupons and referrals. Users may also register their own Gemini or OpenAI key.
-- **Admin area**: moderation and operations.
+Students looking for their first internship usually have little formal experience, no feedback on their resume, no interview practice and many doubts about their rights under the Brazilian Internship Law (Lei nº 11.788/2008). Estagionauta bundles the tools for that journey into one product:
 
-The same API is exposed to AI assistants through [estagionauta-mcp](https://github.com/paulpessoa/estagionauta-mcp).
+- an AI resume review tuned for students (it explicitly values academic projects, volunteering, informal work and technical courses);
+- a voice-enabled interview simulator;
+- a Kanban to track applications;
+- a public directory of internship agencies with student reviews;
+- a recess (paid vacation) calculator based on the Internship Law;
+- **Rover**, a tool-calling assistant that can check credits, redeem coupons, add applications, start interviews and more from a chat drawer.
 
-## Stack
+The product runs on a credit system (free welcome credits, coupons, referrals and Stripe purchases). Users can also **bring their own Gemini/OpenAI key (BYOK)** to skip credit consumption.
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Router |
-| API | Hono on Node, TypeScript, Zod |
-| Data and auth | Supabase (PostgreSQL, Auth, Storage, Row Level Security) |
-| AI | Gemini through the OpenAI-compatible endpoint, with OpenAI and Groq as fallbacks |
-| Payments and e-mail | Stripe, Brevo |
-| Hosting | Vercel (frontend), Render (API, see `render.yaml`) |
-| Tests and CI | Vitest (API), Playwright (end to end), GitHub Actions |
+## Features
 
-Architecture, decisions and known limits: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
+| Feature | What it does | Where in the code |
+|---|---|---|
+| AI resume analysis | Upload a PDF plus a short questionnaire; returns strengths, improvement areas, recommendations and three 0–100 scores as JSON. Costs 3 credits; falls back to a heuristic analysis if the AI call fails. Results can be exported to PDF. | `src/pages/Analisecurriculo.tsx`, `api/src/routes/analysis.routes.ts`, `api/src/services/openai.service.ts` |
+| Interview simulator | Pick a role, company/agency and interviewer type; answer by text or voice (Web Speech API). Interviewer questions are read aloud via OpenAI TTS, cached in Supabase Storage. Final feedback is generated by AI. Costs 1 credit. | `src/pages/SimuladorEntrevistas.tsx`, `api/src/routes/simulator.routes.ts` |
+| Rover assistant | Chat drawer (text or voice) backed by a tool-calling loop with 34 server-side tools (profile, credits, coupons, referrals, Kanban, reminders, agencies, recess, navigation). Renders rich `<rover-card>` blocks and invalidates React Query caches after actions. | `src/components/rover/RoverDrawer.tsx`, `api/src/routes/rover.routes.ts`, `api/src/tools/` |
+| Application Kanban | Drag-and-drop board with statuses from "interested" to "hired", reminders, stats and table view. | `src/pages/KanbanCandidaturas.tsx`, `api/src/routes/kanban.routes.ts` |
+| Agency directory | Public list and map (Google Maps) of internship agencies, filters by state/city/type, student reviews with moderation, agency submission form. | `src/pages/Agencias.tsx`, `src/components/agency/`, `api/src/routes/agencies.routes.ts` |
+| Recess calculator | Proportional recess days and value from start/end dates and stipend, with an optional AI comment (1 credit). | `src/pages/CalculadoraRecesso.tsx`, `api/src/tools/calculate_recess.ts` |
+| Credits & payments | Welcome bonus, coupons (e.g. `ESTAGIO100`, `BOASVINDAS`), Stripe Checkout packs ("Cosmonauta" 30 credits, "Astronauta" 90 credits), FIFO expiration handled in SQL. | `api/src/routes/stripe.routes.ts`, `api/src/routes/credits.routes.ts`, `supabase/migrations/` |
+| Referrals & rewards | Referral links (`/r/:code`), e-mail invites via Brevo, capped referral bonuses, claimable tasks. | `api/src/routes/referral.routes.ts`, `api/src/routes/rewards.routes.ts` |
+| BYOK | Users save their own Gemini/OpenAI keys; they are encrypted with AES-256-GCM on the server and never returned to the browser. | `api/src/services/crypto.service.ts`, `api/src/routes/user.routes.ts` |
+| Admin | Stats, users, roles, credit adjustments, e-mail logs/replies, agency moderation, user importer (Jotform / external Supabase project). | `src/pages/Admin.tsx`, `api/src/routes/admin.routes.ts` |
+| MCP integration | A separate [Model Context Protocol server](https://github.com/paulpessoa/estagionauta-mcp) lets Claude Desktop, Cursor or Gemini query a user's Kanban, credits and coupons through this API. | `api/src/routes/agencies.routes.ts` (public route used by the MCP) |
 
-## Running locally
+## Tech stack
 
-Requirements: Node 22, a Supabase project, a Gemini API key and Stripe test keys.
+| Layer | Tech | Why |
+|---|---|---|
+| Frontend | React 18, Vite 5, TypeScript | Fast dev server and builds; lazy-loaded routes (`src/route.ts`) and manual vendor chunks (`vite.config.ts`). |
+| UI | Tailwind CSS 3, shadcn/ui (Radix), Lucide, Framer Motion, Sonner | Accessible primitives with full styling control. See [design system](docs/design-system.md). |
+| Server state | TanStack React Query 5 | Caching plus domain-level invalidation driven by Rover tool calls (`src/lib/queryKeys.ts`). |
+| Forms & validation | React Hook Form, Zod | Same validation library on client and server. |
+| Backend | Hono 4 on Node (`@hono/node-server`), Zod validator | Small, TypeScript-first HTTP layer; runs in a single container. |
+| Database & auth | Supabase (Postgres, RLS, Auth, Storage) | Auth (password, magic link, Google, LinkedIn), row-level security and SQL functions for credit logic. |
+| AI | Gemini via its OpenAI-compatible endpoint, OpenAI (`gpt-4o-mini`, `tts-1`, moderation), Groq | One SDK (`openai`) for every provider, with fallback chains. |
+| Payments | Stripe Checkout + webhooks | Hosted checkout; credits granted only by the signed webhook. |
+| E-mail | Brevo HTTP API | Referral invites and admin replies, logged in `email_logs`. |
+| Charts / PDF | Recharts, Chart.js, jsPDF, html2canvas | Dashboards and resume-result export (PDF libs isolated in a lazy chunk). |
+| Testing | Vitest (API), Playwright (E2E) | Unit tests for Rover tools/BYOK/referrals; browser flows for login, simulator, admin and voice Rover. |
+| CI / Deploy | GitHub Actions, Vercel (frontend), Render blueprint or Dockerfile (API) | Lint + typecheck + build for the frontend; build + tests for the API. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["Student (browser)"] --> FE["React SPA (Vercel)"]
+    FE -->|"supabase-js + RLS"| SB[("Supabase: Auth, Postgres, Storage")]
+    FE -->|"REST + Bearer JWT"| API["Hono API (Node)"]
+    API -->|"service role"| SB
+    API --> AI["Gemini / OpenAI / Groq"]
+    API --> ST["Stripe"]
+    ST -->|"signed webhook"| API
+    API --> BR["Brevo"]
+    MCP["estagionauta-mcp (separate repo)"] -->|"REST + JWT"| API
+```
+
+The SPA talks to Supabase directly for auth and RLS-protected reads, and to the Hono API for anything involving secrets, credits, AI, payments or e-mail. Details, user flows, sequence diagrams and the data model are in **[docs/architecture.md](docs/architecture.md)** and **[docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)**.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20+ (CI uses 20; the Render blueprint and Dockerfile use 22)
+- npm
+- A Supabase project (or the [Supabase CLI](https://supabase.com/docs/guides/cli) for a local stack)
+- Keys for Gemini, Stripe (test mode) and optionally OpenAI, Groq, Brevo and Google Maps
+
+### Install
 
 ```bash
-git clone https://github.com/paulpessoa/estagionauta.git
-cd estagionauta
+# frontend (repo root)
 npm install
-npm --prefix api install
 
-cp .env.example .env
-cp api/.env.example api/.env
+# backend
+cd api && npm install && cd ..
 ```
 
-Fill in both files. In `api/.env`, set `CLIENT_URL=http://localhost:8080` (the Vite dev server port). Apply the migrations in `supabase/migrations/` to your project with the Supabase CLI (`supabase link`, then `supabase db push`).
+### Environment variables
+
+Copy `.env.example` to `.env` (root) and `api/.env.example` to `api/.env`. Names only below; never commit real values.
+
+**Frontend (`.env`)**
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `VITE_SUPABASE_URL` | yes | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | yes | Supabase public anon key |
+| `VITE_API_URL` | yes | Hono API base URL (default `http://localhost:3001`) |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | optional | Stripe publishable key |
+| `VITE_GOOGLE_MAPS_API_KEY` | optional | Agency map and geocoding |
+| `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` | E2E only | Playwright login (read from `.env.test`) |
+
+**Backend (`api/.env`)** — validated at startup by Zod in `api/src/config/env.ts`
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `PORT`, `NODE_ENV` | defaults | Server port (3001) and mode |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | yes | Admin Supabase client |
+| `GEMINI_API_KEY` | yes | Default AI provider |
+| `OPENAI_API_KEY` | optional | Fallback model, moderation and TTS |
+| `GROQ_API_KEY` | optional | Extra fallback for Rover |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | yes | Checkout and webhook verification |
+| `STRIPE_PRICE_ASTRONAUTA_ASSINATURA`, `STRIPE_PRICE_COSMONAUTA_ASSINATURA`, `STRIPE_PRICE_ASTRONAUTA_AVULSO`, `STRIPE_PRICE_COSMONAUTA_AVULSO` | yes | Stripe price IDs (not listed in `api/.env.example`, but required by the schema) |
+| `STRIPE_PRICE_COMANDANTE_AVULSO`, `STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL` | optional | Extra price and redirect overrides |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | optional | Transactional e-mail |
+| `BYOK_ENCRYPTION_KEY` | yes in production | Secret used to derive the AES-256-GCM key for user API keys |
+| `CLIENT_URL` | default | Frontend URL used in Stripe redirects (set `http://localhost:8080` locally) |
+| `MENVO_*` | optional | Admin-only importer from an external Supabase project / Jotform |
+
+### Database
 
 ```bash
-npm run dev            # frontend, http://localhost:8080
-npm --prefix api run dev   # API, http://localhost:3001
+supabase start      # optional local stack
+supabase db push    # apply supabase/migrations
 ```
 
-Checks:
+### Run
 
 ```bash
-npm run lint && npm run typecheck && npm run build
-npm --prefix api run build && npm --prefix api test
-npm run test:e2e       # needs a real test user, configured in .env.test
+# terminal 1 – frontend on http://localhost:8080
+npm run dev
+
+# terminal 2 – API on http://localhost:3001
+cd api && npm run dev
 ```
 
-The API tests use mocks but still require the environment variables to be present; `.github/workflows/ci.yml` lists dummy values that work.
+### Build
 
-## Layout
-
-```
-src/        frontend
-api/        Hono API (routes, services, Rover tools, tests)
-shared/     TypeScript types used by both sides
-supabase/   migrations
-docs/       system design, design system, e-mail and Stripe notes
+```bash
+npm run build            # frontend → dist/
+cd api && npm run build  # API → api/dist/
 ```
 
-## Status
+### Lint, typecheck and test
 
-The product is online. The API runs on Render's free plan, so the first request after a period of inactivity can take tens of seconds; the frontend waits for it.
+```bash
+npm run lint
+npm run typecheck
+cd api && npm run test   # Vitest (needs the variables from api/.env.example)
+npx playwright test      # E2E from the repo root; frontend running and .env.test set
+```
 
-Next steps:
+## Project structure
 
-1. Extract text from the uploaded PDF before sending it to the model.
-2. Make coupon redemption atomic in the database.
-3. Resolve the remaining `react-hooks/exhaustive-deps` warnings.
-4. Plan the major upgrades (Vite, React, React Router, Zod, Vitest).
+```
+estagionauta/
+├── src/                    # React SPA
+│   ├── pages/              # Route pages (Index, Dashboard, Analisecurriculo, SimuladorEntrevistas, Agencias, …)
+│   ├── components/         # ui/ (shadcn), rover/, kanban/, agency/, layout/, modals/
+│   ├── hooks/              # useAuth, useCredits, useUserProfile, geolocation helpers
+│   ├── lib/                # apiClient (with backend wake-up), queryKeys, stripe, campaign tracking
+│   ├── integrations/       # Supabase client and generated types
+│   └── route.ts            # Lazy route table and protected-route wrappers
+├── api/                    # Hono backend
+│   ├── src/routes/         # REST routes per domain (analysis, simulator, rover, stripe, kanban, admin, …)
+│   ├── src/tools/          # Rover tools + registry (definitions, executor, cache invalidation map)
+│   ├── src/services/       # AI client, crypto (BYOK), abuse checks, Supabase admin client
+│   ├── src/middleware/     # Auth (JWT), admin, rate limit, structured logger
+│   ├── src/tests/          # Vitest specs
+│   └── scripts/            # Agency data pipeline, Stripe/coupon/BYOK maintenance scripts
+├── shared/types/           # Types shared by frontend and backend
+├── supabase/migrations/    # SQL schema, RLS policies, credit functions
+├── tests/                  # Playwright E2E specs
+└── docs/                   # Architecture, system design, design system, screenshots, product and setup docs
+```
+
+## Documentation
+
+**Engineering**
+- [Architecture](docs/architecture.md) — components, user flows, sequence diagrams, data model, trade-offs
+- [System design](docs/SYSTEM_DESIGN.md) — architecture decisions and known limits
+- [Design system](docs/design-system.md) — tokens, typography, components (based on [DESIGN.md](docs/DESIGN.md))
+- [DESIGN.md](docs/DESIGN.md) — original brand and visual guidelines
+- [AGENTS.md](AGENTS.md) — conventions, security rules and project log for AI coding agents
+- [Stripe setup](docs/STRIPE_SETUP.md) · [E-mail (Brevo)](docs/EMAIL.md)
+- [Rover flows (HTML)](docs/rover_flows.html) · [BYOK sequence diagram (HTML)](docs/byok_sequence_diagram.html)
+- [Agency data pipeline](api/scripts/agencies/README.md)
+- [Refactoring plan](docs/implementation_plan.md) · [Task log](docs/task.md) · [Next steps plan (HTML)](docs/PLANO_PROXIMOS_PASSOS.html)
+
+**Feature notes (PT-BR)**
+- [Resume analysis](docs/README_ANALISE_CURRICULO.md) · [Kanban](docs/README_KANBAN.md) · [Public resume](docs/README_CURRICULO_PUBLICO.md) · [Public resume features](docs/README_FUNCIONALIDADES_CURRICULO.md)
+
+**Product & go-to-market (PT-BR)**
+- [Business plan](docs/estrategia/plano-de-negocios.html) · [Marketing plan](docs/estrategia/plano-de-marketing.html) · [Product review](docs/estrategia/revisao-de-produto.html) · [Recife launch kit](docs/DIVULGACAO_RECIFE.md)
+
+## Roadmap
+
+From [docs/PLANO_PROXIMOS_PASSOS.html](docs/PLANO_PROXIMOS_PASSOS.html):
+
+- [ ] Verify/rotate `BYOK_ENCRYPTION_KEY` in production and re-encrypt stored keys (`api/scripts/rotate_byok_key.cjs`)
+- [ ] Rotate the Google Maps key and restrict it by HTTP referrer
+- [ ] OAuth login for the MCP server instead of copying a JWT by hand
+- [ ] Fix the remaining `react-hooks/exhaustive-deps` warnings (wrap fetchers or move them to React Query)
+- [ ] Continue reducing the main vendor bundle
+- [ ] First tester cohort in the Recife metropolitan area ([launch kit](docs/DIVULGACAO_RECIFE.md))
+
+## Contributing
+
+1. Branch from `main`.
+2. Follow [AGENTS.md](AGENTS.md): code in English, user-facing text in Portuguese, Zod on every API input, no secrets behind `VITE_`.
+3. Add tests for new routes or Rover tools.
+4. Run `npm run lint`, `npm run typecheck`, `npm run build` (root) and `npm run build && npm test` (in `api/`).
+
+## License
+
+No license file is included yet, so all rights are reserved by the author.
+
+## Author
+
+**Paul Pessoa** — Frontend Engineer, Brazil
+[GitHub](https://github.com/paulpessoa) · [LinkedIn](https://linkedin.com/in/paulmspessoa)
