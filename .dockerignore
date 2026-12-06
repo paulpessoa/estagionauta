@@ -14,7 +14,6 @@ api/dist
 /tsconfig.json
 /eslint.config.js
 /vercel.json
-/bun.lockb
 /package-lock.json
 /package.json
 .env

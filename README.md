@@ -18,7 +18,14 @@
 
 **Live:** [estagionauta.com.br](https://estagionauta.com.br)
 
----
+## Screenshots
+
+| Desktop | Mobile |
+|---|---|
+| ![Home page, desktop](docs/screenshots/home-desktop.png) | <img src="docs/screenshots/home-mobile.png" alt="Home page, mobile" width="260"> |
+| ![Agency directory, desktop](docs/screenshots/agencies-desktop.png) | <img src="docs/screenshots/agencies-mobile.png" alt="Agency directory, mobile" width="260"> |
+| ![Recess calculator, desktop](docs/screenshots/recess-calculator-desktop.png) | <img src="docs/screenshots/recess-calculator-mobile.png" alt="Recess calculator, mobile" width="260"> |
+| ![Pricing, desktop](docs/screenshots/pricing-desktop.png) | <img src="docs/screenshots/pricing-mobile.png" alt="Pricing, mobile" width="260"> |
 
 ## About / Problem
 
@@ -81,7 +88,7 @@ flowchart LR
     MCP["estagionauta-mcp (separate repo)"] -->|"REST + JWT"| API
 ```
 
-The SPA talks to Supabase directly for auth and RLS-protected reads, and to the Hono API for anything involving secrets, credits, AI, payments or e-mail. Details, user flows, sequence diagrams and the data model are in **[docs/architecture.md](docs/architecture.md)**.
+The SPA talks to Supabase directly for auth and RLS-protected reads, and to the Hono API for anything involving secrets, credits, AI, payments or e-mail. Details, user flows, sequence diagrams and the data model are in **[docs/architecture.md](docs/architecture.md)** and **[docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)**.
 
 ## Getting started
 
@@ -131,7 +138,7 @@ Copy `.env.example` to `.env` (root) and `api/.env.example` to `api/.env`. Names
 | `STRIPE_PRICE_COMANDANTE_AVULSO`, `STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL` | optional | Extra price and redirect overrides |
 | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | optional | Transactional e-mail |
 | `BYOK_ENCRYPTION_KEY` | yes in production | Secret used to derive the AES-256-GCM key for user API keys |
-| `CLIENT_URL` | default | Frontend URL used in Stripe redirects |
+| `CLIENT_URL` | default | Frontend URL used in Stripe redirects (set `http://localhost:8080` locally) |
 | `MENVO_*` | optional | Admin-only importer from an external Supabase project / Jotform |
 
 ### Database
@@ -188,13 +195,14 @@ estagionauta/
 ├── shared/types/           # Types shared by frontend and backend
 ├── supabase/migrations/    # SQL schema, RLS policies, credit functions
 ├── tests/                  # Playwright E2E specs
-└── docs/                   # Architecture, design system, product and setup docs
+└── docs/                   # Architecture, system design, design system, screenshots, product and setup docs
 ```
 
 ## Documentation
 
 **Engineering**
 - [Architecture](docs/architecture.md) — components, user flows, sequence diagrams, data model, trade-offs
+- [System design](docs/SYSTEM_DESIGN.md) — architecture decisions and known limits
 - [Design system](docs/design-system.md) — tokens, typography, components (based on [DESIGN.md](docs/DESIGN.md))
 - [DESIGN.md](docs/DESIGN.md) — original brand and visual guidelines
 - [AGENTS.md](AGENTS.md) — conventions, security rules and project log for AI coding agents
