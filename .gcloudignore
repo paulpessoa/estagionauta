@@ -27,7 +27,6 @@ api/dist/
 /vercel.json
 
 # Exclude local lock files not needed for backend build
-/bun.lockb
 /package-lock.json
 /package.json
 

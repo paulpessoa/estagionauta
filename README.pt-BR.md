@@ -18,7 +18,14 @@
 
 **No ar:** [estagionauta.com.br](https://estagionauta.com.br)
 
----
+## Telas
+
+| Desktop | Celular |
+|---|---|
+| ![Página inicial no desktop](docs/screenshots/home-desktop.png) | <img src="docs/screenshots/home-mobile.png" alt="Página inicial no celular" width="260"> |
+| ![Diretório de agências no desktop](docs/screenshots/agencies-desktop.png) | <img src="docs/screenshots/agencies-mobile.png" alt="Diretório de agências no celular" width="260"> |
+| ![Calculadora de recesso no desktop](docs/screenshots/recess-calculator-desktop.png) | <img src="docs/screenshots/recess-calculator-mobile.png" alt="Calculadora de recesso no celular" width="260"> |
+| ![Preços no desktop](docs/screenshots/pricing-desktop.png) | <img src="docs/screenshots/pricing-mobile.png" alt="Preços no celular" width="260"> |
 
 ## Sobre / Problema
 
@@ -81,7 +88,7 @@ flowchart LR
     MCP["estagionauta-mcp (outro repo)"] -->|"REST + JWT"| API
 ```
 
-A SPA fala direto com o Supabase para autenticação e leituras protegidas por RLS, e com a API Hono para tudo que envolve segredos, créditos, IA, pagamentos ou e-mail. Detalhes, fluxos de usuário, diagramas de sequência e modelo de dados estão em **[docs/architecture.pt-BR.md](docs/architecture.pt-BR.md)**.
+A SPA fala direto com o Supabase para autenticação e leituras protegidas por RLS, e com a API Hono para tudo que envolve segredos, créditos, IA, pagamentos ou e-mail. Detalhes, fluxos de usuário, diagramas de sequência e modelo de dados estão em **[docs/architecture.pt-BR.md](docs/architecture.pt-BR.md)** e **[docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)** (em inglês).
 
 ## Como rodar
 
@@ -131,7 +138,7 @@ Copie `.env.example` para `.env` (raiz) e `api/.env.example` para `api/.env`. Ab
 | `STRIPE_PRICE_COMANDANTE_AVULSO`, `STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL` | opcional | Preço extra e URLs de retorno |
 | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | opcional | E-mail transacional |
 | `BYOK_ENCRYPTION_KEY` | sim em produção | Segredo usado para derivar a chave AES-256-GCM das chaves dos usuários |
-| `CLIENT_URL` | padrão | URL do frontend usada nos redirecionamentos do Stripe |
+| `CLIENT_URL` | padrão | URL do frontend usada nos redirecionamentos do Stripe (use `http://localhost:8080` localmente) |
 | `MENVO_*` | opcional | Importador do admin a partir de outro projeto Supabase / Jotform |
 
 ### Banco de dados
@@ -188,13 +195,14 @@ estagionauta/
 ├── shared/types/           # Tipos compartilhados entre front e back
 ├── supabase/migrations/    # Schema SQL, políticas RLS, funções de créditos
 ├── tests/                  # Specs E2E do Playwright
-└── docs/                   # Arquitetura, design system, produto e guias de configuração
+└── docs/                   # Arquitetura, system design, design system, capturas de tela, produto e guias
 ```
 
 ## Documentação
 
 **Engenharia**
 - [Arquitetura](docs/architecture.pt-BR.md) — componentes, fluxos, diagramas de sequência, modelo de dados, trade-offs
+- [Desenho do sistema](docs/SYSTEM_DESIGN.md) — decisões de arquitetura e limites conhecidos (em inglês)
 - [Design system](docs/design-system.pt-BR.md) — tokens, tipografia, componentes (baseado no [DESIGN.md](docs/DESIGN.md))
 - [DESIGN.md](docs/DESIGN.md) — diretrizes originais de marca e visual
 - [AGENTS.md](AGENTS.md) — convenções, regras de segurança e diário do projeto para agentes de IA
