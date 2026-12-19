@@ -8,9 +8,9 @@ Este documento descreve como o Estagionauta é construído, com base no código 
 
 O Estagionauta é um monorepo com três partes implantáveis:
 
-- **`src/`** — SPA em React 18 + Vite, publicada na Vercel (`vercel.json` reescreve todas as rotas para a SPA).
-- **`api/`** — API HTTP em Hono 4 sobre Node, implantável pelo blueprint do Render (`render.yaml`, plano free, health check `/api/health`) ou pelo `Dockerfile` multi-stage (Cloud Run aparece em `docs/implementation_plan.md`).
-- **`supabase/`** — migrations SQL: tabelas, políticas RLS, triggers e funções de créditos.
+- **`src/`**: SPA em React 18 + Vite, publicada na Vercel (`vercel.json` reescreve todas as rotas para a SPA).
+- **`api/`**: API HTTP em Hono 4 sobre Node, implantável pelo blueprint do Render (`render.yaml`, plano free, health check `/api/health`) ou pelo `Dockerfile` multi-stage (Cloud Run aparece em `docs/implementation_plan.md`).
+- **`supabase/`**: migrations SQL: tabelas, políticas RLS, triggers e funções de créditos.
 
 `shared/types/` guarda tipos TypeScript importados pelos dois lados.
 

@@ -4,7 +4,7 @@
 
 This document is based on **[DESIGN.md](DESIGN.md)**, the brand and visual specification for Estagionauta, and maps it to what is currently implemented in the code (`tailwind.config.ts`, `src/index.css`, `components.json`, `src/components/ui/`).
 
-> **Status.** DESIGN.md defines the target "cosmic" identity (custom palette, Space Grotesk + Inter, dark-first). The code today runs on the **shadcn/ui default tokens (base color `slate`)** plus Tailwind palette utilities (mostly violet, indigo, blue and purple) applied per component. The brand tokens from DESIGN.md are not yet declared as CSS variables, and the app is forced to light mode. Both layers are documented below, followed by a gap list.
+> **Status.** DESIGN.md defines the target "cosmic" identity (custom palette, Space Grotesk + Inter, dark-first). The code today runs on the **shadcn/ui default tokens (base color `slate`)** plus Tailwind palette utilities (mostly violet, indigo, blue and purple) applied per component. The brand tokens from DESIGN.md are not yet declared as CSS variables, and the app is forced to light mode. Sections 2 to 11 document both layers, and section 12 lists the gaps.
 
 ## 1. Brand
 
@@ -12,8 +12,8 @@ From [DESIGN.md](DESIGN.md):
 
 - **Name:** Estagionauta (estagiário + astronauta)
 - **Tagline:** "Sua missão rumo ao estágio ideal"
-- **Audience:** Brazilian university students (18–25), digital natives, budget-conscious
-- **Metaphor:** a space mission. The student is an astronaut navigating career options; the theme is a subtle undercurrent, not a theme park.
+- **Audience:** Brazilian university students (18 to 25), digital natives, budget-conscious
+- **Metaphor:** a space mission. The student is an astronaut navigating career options; the theme is a subtle undercurrent.
 - **Logo assets:** `public/logo.png` (header and footer), `public/estagionauta.svg` (Open Graph image), favicons and `site.webmanifest` in `public/`.
 
 ## 2. Color
@@ -30,7 +30,7 @@ From [DESIGN.md](DESIGN.md):
 | `--solar-amber` | `38 95% 60%` | `#F5A623` | Warnings, badges, premium |
 | `--meteor-rose` | `340 75% 60%` | `#E44D7B` | Destructive, urgent alerts |
 
-Neutrals (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47`, `600 #4A4B6A`, `400 #8B8CA8`, `200 #CDCEE0`, `100 #EDEDF5`, `50 #F7F7FC`, `0 #FFFFFF`. Dark mode uses 950–600 for backgrounds, surfaces, borders and muted text; light mode uses 200–0.
+Neutrals (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47`, `600 #4A4B6A`, `400 #8B8CA8`, `200 #CDCEE0`, `100 #EDEDF5`, `50 #F7F7FC`, `0 #FFFFFF`. Dark mode uses 950 to 600 for backgrounds, surfaces, borders and muted text; light mode uses 200 to 0.
 
 Gradients: `--gradient-cosmic` (`#5B4AE4 → #9B59D0 → #E44D7B`, hero and CTA), `--gradient-nebula` (8% indigo/violet card shimmer), `--gradient-aurora` (`#2DB8A0 → #5B4AE4`, success/credits), `--gradient-void` (dark radial background).
 
@@ -62,7 +62,7 @@ Since the brand palette is not tokenized yet, components use Tailwind palette cl
 - **Brand accents:** `violet-500/600`, `indigo-600`, `blue-600`, `purple-600/700` (text, borders, focus rings such as `focus-visible:ring-violet-500`).
 - **Signature gradients:** `from-violet-600 to-indigo-600` is the most repeated; the landing hero uses `from-blue-600 via-purple-600 to-purple-700`; header CTAs use `from-cyan-500 via-blue-500 to-purple-600`.
 - **Neutrals:** `gray-300…900` and `slate-200/700` for text and surfaces.
-- **Status:** `green-*` / `teal-*` for success and credits, `yellow-*` / `amber-*` for warnings and premium, `red-*` for errors — the same roles DESIGN.md gives to aurora teal, solar amber and meteor rose.
+- **Status:** `green-*` / `teal-*` for success and credits, `yellow-*` / `amber-*` for warnings and premium, `red-*` for errors. These are the roles DESIGN.md gives to aurora teal, solar amber and meteor rose.
 - **Rover pulse:** the floating Rover button uses a `pulse-shadow` keyframe with `rgba(124, 58, 237, …)` (violet-600), declared in `src/App.tsx`.
 
 ## 3. Typography
@@ -71,8 +71,8 @@ Since the brand palette is not tokenized yet, components use Tailwind palette cl
 
 | Role | Font | Fallback | Weight |
 |---|---|---|---|
-| Headings | Space Grotesk | `system-ui, sans-serif` | 600–700 |
-| Body | Inter | `system-ui, sans-serif` | 400–500 |
+| Headings | Space Grotesk | `system-ui, sans-serif` | 600 to 700 |
+| Body | Inter | `system-ui, sans-serif` | 400 to 500 |
 | Mono | JetBrains Mono | `monospace` | 400 |
 
 | Level | Size | Weight | Line height | Tracking |
@@ -90,7 +90,7 @@ Since the brand palette is not tokenized yet, components use Tailwind palette cl
 **Implemented**
 
 - No web font is loaded globally (`index.html` and `src/index.css` have no font imports), so the UI uses Tailwind's default sans stack. Inter is imported only inside the printable/exportable template of the recess calculator (`src/pages/CalculadoraRecesso.tsx`).
-- Sizes come from Tailwind defaults. Most used: `text-sm` and `text-xs` for UI text; `text-xl`–`text-4xl` for headings; `text-5xl`/`text-6xl` only on hero areas.
+- Sizes come from Tailwind defaults. Most used: `text-sm` and `text-xs` for UI text; `text-xl` to `text-4xl` for headings; `text-5xl`/`text-6xl` only on hero areas.
 - Weights: `font-medium`, `font-semibold` and `font-bold` dominate; `font-extrabold`/`font-black` appear on a few hero numbers and titles.
 
 ## 4. Spacing, layout, radius and shadows
@@ -115,7 +115,7 @@ Since the brand palette is not tokenized yet, components use Tailwind palette cl
 | `xl` | ≥ 1280px | Tailwind default |
 | `2xl` (container) | 1400px | `tailwind.config.ts` |
 
-DESIGN.md names the same ranges as `mobile` (< 640), `tablet` (640–1023), `desktop` (≥ 1024) and `wide` (≥ 1400). `md:` is by far the most used responsive prefix in the code, followed by `sm:` and `lg:`.
+DESIGN.md names the same ranges as `mobile` (< 640), `tablet` (640 to 1023), `desktop` (≥ 1024) and `wide` (≥ 1400). `md:` is by far the most used responsive prefix in the code, followed by `sm:` and `lg:`.
 
 ## 6. Dark mode
 
@@ -211,7 +211,7 @@ Sizes: `default` (`h-10 px-4`), `sm` (`h-9 px-3`), `lg` (`h-11 px-8`), `icon` (`
 | Fonts | Space Grotesk / Inter / JetBrains Mono | System sans stack |
 | Theme | Dark by default | Forced light; toggle not mounted |
 | Radius | `rounded-xl` buttons/inputs, `rounded-2xl` cards | `rounded-md` buttons, `rounded-lg` cards |
-| Touch targets | 44px minimum | 36–44px depending on button size |
+| Touch targets | 44px minimum | 36 to 44px depending on button size |
 | Motion | Reduced-motion support, Starfield on landing | No reduced-motion rules; Starfield not mounted |
 | Mobile nav | Bottom navigation bar | Header with a mobile menu (Sheet) |
 | Header | Sticky glass, 68px | Fixed glass, 56px offset (`pt-14`) |
@@ -220,5 +220,5 @@ A low-risk path is to declare the DESIGN.md palette as CSS variables in `src/ind
 
 ## Related documents
 
-- [DESIGN.md](DESIGN.md) — source specification
+- [DESIGN.md](DESIGN.md): source specification
 - [Architecture](architecture.md) · [README](../README.md) · [AGENTS.md](../AGENTS.md)

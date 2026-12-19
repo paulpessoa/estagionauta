@@ -4,7 +4,7 @@
 
 Este documento se baseia no **[DESIGN.md](DESIGN.md)**, a especificação de marca e visual do Estagionauta, e o relaciona com o que está implementado hoje no código (`tailwind.config.ts`, `src/index.css`, `components.json`, `src/components/ui/`).
 
-> **Status.** O DESIGN.md define a identidade "cósmica" desejada (paleta própria, Space Grotesk + Inter, tema escuro como padrão). O código hoje usa os **tokens padrão do shadcn/ui (base `slate`)** mais classes da paleta do Tailwind (principalmente violet, indigo, blue e purple) aplicadas componente a componente. Os tokens de marca do DESIGN.md ainda não existem como variáveis CSS, e o app está travado no tema claro. As duas camadas estão documentadas abaixo, seguidas de uma lista de diferenças.
+> **Status.** O DESIGN.md define a identidade "cósmica" desejada (paleta própria, Space Grotesk + Inter, tema escuro como padrão). O código hoje usa os **tokens padrão do shadcn/ui (base `slate`)** mais classes da paleta do Tailwind (principalmente violet, indigo, blue e purple) aplicadas componente a componente. Os tokens de marca do DESIGN.md ainda não existem como variáveis CSS, e o app está travado no tema claro. As seções 2 a 11 documentam as duas camadas, e a seção 12 lista as diferenças.
 
 ## 1. Marca
 
@@ -12,8 +12,8 @@ Do [DESIGN.md](DESIGN.md):
 
 - **Nome:** Estagionauta (estagiário + astronauta)
 - **Slogan:** "Sua missão rumo ao estágio ideal"
-- **Público:** universitários brasileiros (18–25), nativos digitais, atentos ao orçamento
-- **Metáfora:** uma missão espacial. O estudante é um astronauta navegando pelas possibilidades de carreira; o tema é um pano de fundo sutil, não um parque temático.
+- **Público:** universitários brasileiros (18 a 25), nativos digitais, atentos ao orçamento
+- **Metáfora:** uma missão espacial. O estudante é um astronauta navegando pelas possibilidades de carreira; o tema é um pano de fundo sutil.
 - **Arquivos de logo:** `public/logo.png` (header e footer), `public/estagionauta.svg` (imagem Open Graph), favicons e `site.webmanifest` em `public/`.
 
 ## 2. Cores
@@ -30,7 +30,7 @@ Do [DESIGN.md](DESIGN.md):
 | `--solar-amber` | `38 95% 60%` | `#F5A623` | Avisos, badges, premium |
 | `--meteor-rose` | `340 75% 60%` | `#E44D7B` | Ações destrutivas, alertas urgentes |
 
-Neutros (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47`, `600 #4A4B6A`, `400 #8B8CA8`, `200 #CDCEE0`, `100 #EDEDF5`, `50 #F7F7FC`, `0 #FFFFFF`. O tema escuro usa 950–600 para fundos, superfícies, bordas e texto secundário; o claro usa 200–0.
+Neutros (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47`, `600 #4A4B6A`, `400 #8B8CA8`, `200 #CDCEE0`, `100 #EDEDF5`, `50 #F7F7FC`, `0 #FFFFFF`. O tema escuro usa 950 a 600 para fundos, superfícies, bordas e texto secundário; o claro usa 200 a 0.
 
 Gradientes: `--gradient-cosmic` (`#5B4AE4 → #9B59D0 → #E44D7B`, hero e CTA), `--gradient-nebula` (brilho de card com indigo/violeta a 8%), `--gradient-aurora` (`#2DB8A0 → #5B4AE4`, sucesso/créditos), `--gradient-void` (fundo radial escuro).
 
@@ -62,7 +62,7 @@ Como a paleta da marca ainda não virou token, os componentes usam classes do Ta
 - **Acentos da marca:** `violet-500/600`, `indigo-600`, `blue-600`, `purple-600/700` (texto, bordas, anéis de foco como `focus-visible:ring-violet-500`).
 - **Gradientes recorrentes:** `from-violet-600 to-indigo-600` é o mais repetido; o hero da landing usa `from-blue-600 via-purple-600 to-purple-700`; os CTAs do header usam `from-cyan-500 via-blue-500 to-purple-600`.
 - **Neutros:** `gray-300…900` e `slate-200/700` para texto e superfícies.
-- **Status:** `green-*` / `teal-*` para sucesso e créditos, `yellow-*` / `amber-*` para avisos e premium, `red-*` para erros — os mesmos papéis que o DESIGN.md dá a aurora teal, solar amber e meteor rose.
+- **Status:** `green-*` / `teal-*` para sucesso e créditos, `yellow-*` / `amber-*` para avisos e premium, `red-*` para erros. São os mesmos papéis que o DESIGN.md dá a aurora teal, solar amber e meteor rose.
 - **Pulso do Rover:** o botão flutuante do Rover usa o keyframe `pulse-shadow` com `rgba(124, 58, 237, …)` (violet-600), declarado em `src/App.tsx`.
 
 ## 3. Tipografia
@@ -71,8 +71,8 @@ Como a paleta da marca ainda não virou token, os componentes usam classes do Ta
 
 | Papel | Fonte | Fallback | Peso |
 |---|---|---|---|
-| Títulos | Space Grotesk | `system-ui, sans-serif` | 600–700 |
-| Corpo | Inter | `system-ui, sans-serif` | 400–500 |
+| Títulos | Space Grotesk | `system-ui, sans-serif` | 600 a 700 |
+| Corpo | Inter | `system-ui, sans-serif` | 400 a 500 |
 | Mono | JetBrains Mono | `monospace` | 400 |
 
 | Nível | Tamanho | Peso | Altura de linha | Tracking |
@@ -115,7 +115,7 @@ Como a paleta da marca ainda não virou token, os componentes usam classes do Ta
 | `xl` | ≥ 1280px | Padrão do Tailwind |
 | `2xl` (container) | 1400px | `tailwind.config.ts` |
 
-O DESIGN.md nomeia as mesmas faixas como `mobile` (< 640), `tablet` (640–1023), `desktop` (≥ 1024) e `wide` (≥ 1400). `md:` é de longe o prefixo responsivo mais usado, seguido de `sm:` e `lg:`.
+O DESIGN.md nomeia as mesmas faixas como `mobile` (< 640), `tablet` (640 a 1023), `desktop` (≥ 1024) e `wide` (≥ 1400). `md:` é de longe o prefixo responsivo mais usado, seguido de `sm:` e `lg:`.
 
 ## 6. Tema escuro
 
@@ -211,7 +211,7 @@ O `src/index.css` tem um bloco `@media print` que esconde a estrutura do app e i
 | Fontes | Space Grotesk / Inter / JetBrains Mono | Pilha sans do sistema |
 | Tema | Escuro como padrão | Claro forçado; toggle não montado |
 | Raio | `rounded-xl` em botões/inputs, `rounded-2xl` em cards | `rounded-md` em botões, `rounded-lg` em cards |
-| Alvos de toque | Mínimo 44px | 36–44px conforme o tamanho do botão |
+| Alvos de toque | Mínimo 44px | 36 a 44px conforme o tamanho do botão |
 | Movimento | Suporte a movimento reduzido, Starfield na landing | Sem regras de movimento reduzido; Starfield não montado |
 | Navegação mobile | Barra inferior | Header com menu mobile (Sheet) |
 | Header | Vidro fixo, 68px | Vidro fixo, deslocamento de 56px (`pt-14`) |
@@ -220,5 +220,5 @@ Um caminho de baixo risco é declarar a paleta do DESIGN.md como variáveis CSS 
 
 ## Documentos relacionados
 
-- [DESIGN.md](DESIGN.md) — especificação de origem
+- [DESIGN.md](DESIGN.md): especificação de origem
 - [Arquitetura](architecture.pt-BR.md) · [README](../README.pt-BR.md) · [AGENTS.md](../AGENTS.md)
