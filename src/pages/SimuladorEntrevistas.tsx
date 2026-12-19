@@ -314,7 +314,7 @@ export default function SimuladorEntrevistas() {
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
       interested: 'Interessado',
-      applied: 'Candidato',
+      applied: 'Candidatado',
       test: 'Teste',
       group_dynamics: 'Dinâmica em Grupo',
       interview: 'Entrevista',
@@ -1294,7 +1294,7 @@ export default function SimuladorEntrevistas() {
                               <button
                                 onClick={() => speakText(msg.content, true)}
                                 className="absolute -right-10 top-2 p-1.5 text-muted-foreground hover:text-violet-600 hover:bg-violet-100 rounded-full transition-all opacity-100"
-                                title="Ouvir reposta"
+                                title="Ouvir resposta"
                               >
                                 <Volume2 className="h-4 w-4" />
                               </button>

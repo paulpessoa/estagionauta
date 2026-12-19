@@ -821,7 +821,7 @@ ${analysis.name}`)
                     </Avatar>
                     <div>
                       <h4 className="font-semibold text-foreground text-sm md:text-base">Amanda Rodrigues</h4>
-                      <p className="text-xs text-muted-foreground">Dev Senior & Tech Lead</p>
+                      <p className="text-xs text-muted-foreground">Dev Sênior & Tech Lead</p>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mb-4 line-clamp-3">

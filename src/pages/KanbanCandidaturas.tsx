@@ -54,7 +54,7 @@ import { KanbanTable } from '@/components/kanban/KanbanTable'
 
 const statusConfig = {
   interested: { label: 'Interessado/Network', color: 'bg-gray-100 text-gray-800', icon: Eye },
-  applied: { label: 'Candidato', color: 'bg-blue-100 text-blue-800', icon: FileText },
+  applied: { label: 'Candidatado', color: 'bg-blue-100 text-blue-800', icon: FileText },
   test: { label: 'Teste', color: 'bg-purple-100 text-purple-800', icon: Target },
   group_dynamics: { label: 'Dinâmica em Grupo', color: 'bg-indigo-100 text-indigo-800', icon: Users },
   interview: { label: 'Entrevista', color: 'bg-yellow-100 text-yellow-800', icon: Users },
