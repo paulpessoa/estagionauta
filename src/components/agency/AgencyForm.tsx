@@ -393,10 +393,10 @@ export function AgencyForm({ agency, onSubmit, onCancel, loading = false }: Agen
             <Input
               placeholder="Ex: Tecnologia, Marketing..."
               value={currentArea}
-              onChange={(e) => setCurrentArea(e.target.value)}
+              aria-label="Nova área de atuação" onChange={(e) => setCurrentArea(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddArea())}
             />
-            <Button type="button" onClick={handleAddArea} size="sm" variant="outline">
+            <Button aria-label="Adicionar área" type="button" onClick={handleAddArea} size="sm" variant="outline">
               <Plus className="h-4 w-4" />
             </Button>
           </div>
@@ -404,7 +404,7 @@ export function AgencyForm({ agency, onSubmit, onCancel, loading = false }: Agen
             {areas.map((area, index) => (
               <Badge key={index} variant="secondary">
                 {area}
-                <button
+                <button aria-label={`Remover área ${area}`}
                   type="button"
                   onClick={() => handleRemoveArea(area)}
                   className="ml-2 hover:text-destructive"

@@ -211,7 +211,7 @@ export default function RedefinirSenha() {
                       className="pl-10 pr-10"
                       required
                     />
-                    <button
+                    <button aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"

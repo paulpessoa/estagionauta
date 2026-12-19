@@ -101,7 +101,7 @@ export function AddReminderModal({ isOpen, onClose, onAddReminder }: AddReminder
           <div>
             <Label htmlFor="type">Tipo de Lembrete</Label>
             <Select value={formData.type} onValueChange={(value: Reminder['type']) => setFormData(prev => ({ ...prev, type: value }))}>
-              <SelectTrigger>
+              <SelectTrigger id="type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

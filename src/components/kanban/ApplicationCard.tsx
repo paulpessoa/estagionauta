@@ -59,7 +59,7 @@ export function ApplicationCard({ application, onStatusChange, onAddReminder, on
               <h4 className="font-semibold text-sm line-clamp-2">{application.position}</h4>
               <p className="text-xs text-gray-600 dark:text-gray-400">{application.company}</p>
             </div>
-            <Button
+            <Button aria-label={isExpanded ? "Recolher detalhes" : "Expandir detalhes"}
               variant="ghost"
               size="sm"
               onClick={(e) => {
@@ -113,7 +113,7 @@ export function ApplicationCard({ application, onStatusChange, onAddReminder, on
                 value={application.status} 
                 onValueChange={(val) => onStatusChange(application.id, val as JobApplication['status'])}
               >
-                <SelectTrigger className="h-6 text-[10px] w-auto border-none bg-gray-50 dark:bg-gray-800 px-2 focus:ring-0">
+                <SelectTrigger aria-label="Status da candidatura" className="h-6 text-[10px] w-auto border-none bg-gray-50 dark:bg-gray-800 px-2 focus:ring-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -311,6 +311,7 @@ export function ApplicationCard({ application, onStatusChange, onAddReminder, on
                         </p>
                       </div>
                       <Switch 
+                        aria-label={`Concluir lembrete ${reminder.title}`}
                         checked={reminder.completed} 
                         onCheckedChange={() => onToggleReminder(application.id, reminder.id)}
                       />

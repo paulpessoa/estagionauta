@@ -102,7 +102,7 @@ export function KanbanTable({
                     value={app.status}
                     onValueChange={(val) => onStatusChange(app.id, val as JobApplication['status'])}
                   >
-                    <SelectTrigger
+                    <SelectTrigger aria-label={`Status de ${app.position}`}
                       className={cn(
                         'w-[135px] h-8 text-xs font-semibold rounded-full border-none shadow-none focus:ring-0 cursor-pointer justify-center gap-1.5 px-3',
                         config?.color || 'bg-gray-100 text-gray-800'

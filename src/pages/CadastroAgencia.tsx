@@ -420,7 +420,7 @@ export default function CadastroAgenciaPage() {
                     onValueChange={handleSelectChange}
                     required
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="agency_type">
                       <SelectValue placeholder="Selecione o tipo de agência" />
                     </SelectTrigger>
                     <SelectContent>

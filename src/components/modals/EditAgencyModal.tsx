@@ -290,7 +290,7 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
           <div className="flex items-center gap-4 border-b pb-4 mb-2">
             <div className="relative h-16 w-16 bg-muted rounded-lg flex items-center justify-center overflow-hidden border">
               {logoPreview ? (
-                <img src={logoPreview} alt="Logo preview" className="h-full w-full object-rover" />
+                <img src={logoPreview} alt="Prévia do logo" className="h-full w-full object-rover" />
               ) : (
                 <Camera className="h-6 w-6 text-muted-foreground" />
               )}
@@ -358,7 +358,7 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
                 value={formData.agency_type}
                 onValueChange={value => handleChange('agency_type', value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="agency_type">
                   <SelectValue placeholder="Selecione o tipo" />
                 </SelectTrigger>
                 <SelectContent>

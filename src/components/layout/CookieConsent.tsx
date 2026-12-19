@@ -160,7 +160,7 @@ export function CookieConsent() {
                     Necessários para o funcionamento do site, como autenticação de conta, segurança e salvamento de preferências (como chaves BYOK localmente).
                   </p>
                 </div>
-                <Switch checked={true} disabled={true} className="mt-1" />
+                <Switch aria-label="Cookies necessários" checked={true} disabled={true} className="mt-1" />
               </div>
 
               {/* Google Analytics */}
@@ -172,6 +172,7 @@ export function CookieConsent() {
                   </p>
                 </div>
                 <Switch
+                  aria-label="Google Analytics"
                   checked={preferences.analytics}
                   onCheckedChange={(val) => setPreferences(prev => ({ ...prev, analytics: val }))}
                   className="mt-1"
@@ -187,6 +188,7 @@ export function CookieConsent() {
                   </p>
                 </div>
                 <Switch
+                  aria-label="Microsoft Clarity"
                   checked={preferences.clarity}
                   onCheckedChange={(val) => setPreferences(prev => ({ ...prev, clarity: val }))}
                   className="mt-1"

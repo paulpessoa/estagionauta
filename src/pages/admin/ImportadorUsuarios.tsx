@@ -382,8 +382,8 @@ export default function ImportadorUsuarios() {
       <Card className="border border-border/40 bg-card/40 backdrop-blur-sm">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
-            <label className="text-xs font-semibold text-muted-foreground block mb-1">Selecione o Formulário do Jotform</label>
-            <select
+            <label htmlFor="jotform-form" className="text-xs font-semibold text-muted-foreground block mb-1">Selecione o Formulário do Jotform</label>
+            <select id="jotform-form"
               value={selectedFormId}
               onChange={(e) => setSelectedFormId(e.target.value)}
               disabled={loadingForms || loadingUsers || importing}
@@ -477,6 +477,7 @@ export default function ImportadorUsuarios() {
                 <div className="relative w-full sm:w-60">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
+                    aria-label="Filtrar estudantes"
                     placeholder="Filtrar por nome, email..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -485,6 +486,7 @@ export default function ImportadorUsuarios() {
                   />
                 </div>
                 <select
+                  aria-label="Filtrar por currículo"
                   value={resumeFilter}
                   onChange={(e) => setResumeFilter(e.target.value as any)}
                   className="bg-background text-xs border rounded-lg p-2 h-9 focus:ring-2 focus:ring-primary focus:outline-none"
@@ -495,6 +497,7 @@ export default function ImportadorUsuarios() {
                   <option value="without_resume">Sem Currículo Anexado</option>
                 </select>
                 <select
+                  aria-label="Filtrar por status local"
                   value={localFilter}
                   onChange={(e) => setLocalFilter(e.target.value as any)}
                   className="bg-background text-xs border rounded-lg p-2 h-9 focus:ring-2 focus:ring-primary focus:outline-none"
@@ -572,6 +575,7 @@ export default function ImportadorUsuarios() {
                     <tr>
                       <th className="px-4 py-3 w-[50px] text-center">
                         <Checkbox 
+                          aria-label="Selecionar todos"
                           checked={filteredUsers.length > 0 && selectedIds.size === filteredUsers.length}
                           onCheckedChange={handleSelectAll}
                         />
@@ -591,6 +595,7 @@ export default function ImportadorUsuarios() {
                         <tr key={user.id} className="hover:bg-muted/20 transition-colors">
                           <td className="px-4 py-3 text-center">
                             <Checkbox 
+                              aria-label={`Selecionar ${user.email}`}
                               checked={selectedIds.has(user.id)}
                               onCheckedChange={(checked) => handleSelectUser(user.id, !!checked)}
                             />

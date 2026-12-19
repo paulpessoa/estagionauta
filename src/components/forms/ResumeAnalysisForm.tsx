@@ -274,7 +274,7 @@ export function ResumeAnalysisForm({
                 value={formData.currentFocus}
                 onValueChange={(value) => updateFormData("currentFocus", value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="currentFocus">
                   <SelectValue placeholder="Selecione seu foco atual" />
                 </SelectTrigger>
                 <SelectContent>
