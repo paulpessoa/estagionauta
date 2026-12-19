@@ -192,10 +192,10 @@ export default function EmailLogs() {
             </div>
 
             <div>
-              <label htmlFor="log-date" className="text-sm font-medium mb-2 block">Data</label>
+              <label className="text-sm font-medium mb-2 block">Data</label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button id="log-date"
+                  <Button
                     variant="outline"
                     className={cn(
                       "w-full justify-start text-left font-normal",
