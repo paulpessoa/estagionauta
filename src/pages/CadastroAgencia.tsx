@@ -101,6 +101,8 @@ export default function CadastroAgenciaPage() {
     const mapKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
     if (!mapKey || !mapRef.current) return
 
+    let interval: ReturnType<typeof setInterval> | undefined
+
     if (!window.google) {
       const existingScript = document.getElementById('google-maps-script')
       if (!existingScript) {
@@ -114,7 +116,7 @@ export default function CadastroAgenciaPage() {
         }
         document.head.appendChild(script)
       } else {
-        const interval = setInterval(() => {
+        interval = setInterval(() => {
           if (window.google) {
             clearInterval(interval)
             initMap()
@@ -168,6 +170,8 @@ export default function CadastroAgenciaPage() {
         marker.current.setPosition(center)
       }
     }
+
+    return () => clearInterval(interval)
   }, [formData.latitude, formData.longitude])
 
   const handleSubmit = async (e: React.FormEvent) => {
