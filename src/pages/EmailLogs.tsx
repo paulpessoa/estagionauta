@@ -164,10 +164,10 @@ export default function EmailLogs() {
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label className="text-sm font-medium mb-2 block">Buscar</label>
+              <label htmlFor="log-search" className="text-sm font-medium mb-2 block">Buscar</label>
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Input id="log-search"
                   placeholder="Email, assunto ou slug..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -177,9 +177,9 @@ export default function EmailLogs() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Status</label>
+              <label htmlFor="log-status" className="text-sm font-medium mb-2 block">Status</label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
+                <SelectTrigger id="log-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

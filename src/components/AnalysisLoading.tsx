@@ -50,6 +50,7 @@ export function AnalysisLoading({ isVisible }: AnalysisLoadingProps) {
     let stepIndex = 0
     let currentProgress = 0
     const totalSteps = steps.length
+    const progressIntervals: ReturnType<typeof setInterval>[] = []
 
     const interval = setInterval(() => {
       if (stepIndex < totalSteps) {
@@ -76,6 +77,7 @@ export function AnalysisLoading({ isVisible }: AnalysisLoadingProps) {
             setProgress(currentProgress)
           }
         }, 50)
+        progressIntervals.push(progressInterval)
 
         setCurrentStep(stepIndex)
         stepIndex++
@@ -86,6 +88,7 @@ export function AnalysisLoading({ isVisible }: AnalysisLoadingProps) {
 
     return () => {
       clearInterval(interval)
+      progressIntervals.forEach(clearInterval)
     }
   }, [isVisible])
 

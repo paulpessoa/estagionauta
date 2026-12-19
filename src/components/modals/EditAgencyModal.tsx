@@ -90,6 +90,8 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
     const mapKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
     if (!mapKey || !mapRef.current || !isOpen) return
 
+    let interval: ReturnType<typeof setInterval> | undefined
+
     if (!window.google) {
       const existingScript = document.getElementById('google-maps-script')
       if (!existingScript) {
@@ -103,7 +105,7 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
         }
         document.head.appendChild(script)
       } else {
-        const interval = setInterval(() => {
+        interval = setInterval(() => {
           if (window.google) {
             clearInterval(interval)
             initMap()
@@ -151,6 +153,8 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
         markerRef.current.setPosition(center)
       }
     }
+
+    return () => clearInterval(interval)
   }, [formData.latitude, formData.longitude, isOpen])
 
   const handleChange = (field: string, value: string | number | null) => {
@@ -286,7 +290,7 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
           <div className="flex items-center gap-4 border-b pb-4 mb-2">
             <div className="relative h-16 w-16 bg-muted rounded-lg flex items-center justify-center overflow-hidden border">
               {logoPreview ? (
-                <img src={logoPreview} alt="Logo preview" className="h-full w-full object-rover" />
+                <img src={logoPreview} alt="Prévia do logo" className="h-full w-full object-rover" />
               ) : (
                 <Camera className="h-6 w-6 text-muted-foreground" />
               )}
@@ -354,7 +358,7 @@ export function EditAgencyModal({ isOpen, onClose, agency, onSave }: EditAgencyM
                 value={formData.agency_type}
                 onValueChange={value => handleChange('agency_type', value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="agency_type">
                   <SelectValue placeholder="Selecione o tipo" />
                 </SelectTrigger>
                 <SelectContent>

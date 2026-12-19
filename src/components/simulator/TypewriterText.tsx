@@ -20,8 +20,8 @@ export function TypewriterText({ text, speed = 25, onComplete }: TypewriterTextP
 
     const typeWriter = () => {
       if (i < text.length) {
-        setDisplayedText((prev) => prev + text.charAt(i))
         i++
+        setDisplayedText(text.slice(0, i))
         timeout = setTimeout(typeWriter, speed)
       } else {
         setIsTyping(false)

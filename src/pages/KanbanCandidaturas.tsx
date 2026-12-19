@@ -54,7 +54,7 @@ import { KanbanTable } from '@/components/kanban/KanbanTable'
 
 const statusConfig = {
   interested: { label: 'Interessado/Network', color: 'bg-gray-100 text-gray-800', icon: Eye },
-  applied: { label: 'Candidato', color: 'bg-blue-100 text-blue-800', icon: FileText },
+  applied: { label: 'Candidatado', color: 'bg-blue-100 text-blue-800', icon: FileText },
   test: { label: 'Teste', color: 'bg-purple-100 text-purple-800', icon: Target },
   group_dynamics: { label: 'Dinâmica em Grupo', color: 'bg-indigo-100 text-indigo-800', icon: Users },
   interview: { label: 'Entrevista', color: 'bg-yellow-100 text-yellow-800', icon: Users },
@@ -635,6 +635,7 @@ export default function KanbanCandidaturas() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
+                aria-label="Buscar candidaturas"
                 placeholder="Buscar por empresa ou cargo..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -644,7 +645,7 @@ export default function KanbanCandidaturas() {
           </div>
           <div className="flex flex-wrap gap-2 lg:gap-4">
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger aria-label="Filtrar por status" className="w-full sm:w-48">
                 <SelectValue placeholder="Filtrar por status" />
               </SelectTrigger>
               <SelectContent>
@@ -658,7 +659,7 @@ export default function KanbanCandidaturas() {
             </Select>
 
             <Select value={filterPosition} onValueChange={setFilterPosition}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger aria-label="Filtrar por vaga ou cargo" className="w-full sm:w-48">
                 <SelectValue placeholder="Filtrar por Vaga/Cargo" />
               </SelectTrigger>
               <SelectContent>
@@ -672,7 +673,7 @@ export default function KanbanCandidaturas() {
             </Select>
 
             <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-full sm:w-48">
+              <SelectTrigger aria-label="Ordenar por" className="w-full sm:w-48">
                 <SelectValue placeholder="Ordenar por" />
               </SelectTrigger>
               <SelectContent>

@@ -666,7 +666,7 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}
-                <Button
+                <Button aria-label="Fechar Rover"
                   onClick={handleToggle}
                   variant="ghost"
                   size="icon"
@@ -730,7 +730,7 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                     <div className="relative flex justify-center w-full overflow-hidden mt-auto -mb-4">
                       <img
                         src="/logo.png"
-                        alt="Mascot Peeking"
+                        alt=""
                         className="w-20 h-20 object-contain translate-y-6 opacity-90 transition-transform duration-300 hover:translate-y-3"
                       />
                     </div>
@@ -753,13 +753,13 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                               <img 
                                 src={profile?.avatar_url || user?.user_metadata?.avatar_url || undefined} 
                                 className="h-full w-full object-cover rounded-full" 
-                                alt="User Photo" 
+                                alt="Sua foto" 
                               />
                             ) : (
                               <User className="h-3.5 w-3.5" />
                             )
                           ) : (
-                            <img src="/logo.png" className="h-full w-full object-contain rounded-full" />
+                            <img src="/logo.png" alt="Rover" className="h-full w-full object-contain rounded-full" />
                           )}
                         </div>
                         <div
@@ -776,7 +776,7 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                     {isLoading && (
                       <div className="flex gap-2.5 max-w-[80%] mr-auto">
                         <div className="h-7 w-7 rounded-full bg-muted border border-muted/80 flex items-center justify-center shrink-0 overflow-hidden">
-                          <img src="/logo.png" className="h-full w-full object-contain rounded-full" />
+                          <img src="/logo.png" alt="Rover" className="h-full w-full object-contain rounded-full" />
                         </div>
                         <div className="p-3 bg-muted/60 border border-muted/50 rounded-xl rounded-tl-none flex items-center gap-1.5 h-9">
                           <div className="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -868,7 +868,8 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Pergunte ao Rover..."
-                className="bg-transparent border-0 outline-none ring-0 focus:ring-0 text-sm flex-grow px-1 text-gray-900 dark:text-gray-100 disabled:opacity-50"
+                aria-label="Mensagem para o Rover"
+                className="bg-transparent border-0 outline-none ring-0 focus:ring-0 focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md text-sm flex-grow px-1 text-gray-900 dark:text-gray-100 disabled:opacity-50"
                 disabled={isLoading}
                 autoFocus
               />

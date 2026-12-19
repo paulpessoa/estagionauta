@@ -136,10 +136,10 @@ export default function Feedback() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Email Input */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="feedback-email" className="block text-sm font-medium text-gray-700 mb-2">
                   E-mail *
                 </label>
-                <Input
+                <Input id="feedback-email"
                   type="email"
                   placeholder="seu@email.com"
                   value={email}
@@ -160,6 +160,8 @@ export default function Feedback() {
                     <button
                       key={star}
                       type="button"
+                      aria-label={`${star} ${star === 1 ? 'estrela' : 'estrelas'}`}
+                      aria-pressed={rating === star}
                       onClick={() => {
                         setRating(star)
                         if (star <= 3) {
@@ -200,10 +202,10 @@ export default function Feedback() {
               {/* Comment Field - Only show for low ratings or explicit request */}
               {showCommentField && (
                 <div className="bg-blue-50 p-4 rounded-lg">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="feedback-comment" className="block text-sm font-medium text-gray-700 mb-2">
                     Comentários (opcional)
                   </label>
-                  <Textarea
+                  <Textarea id="feedback-comment"
                     placeholder="Conte-nos como podemos melhorar..."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}

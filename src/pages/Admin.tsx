@@ -326,6 +326,7 @@ export default function AdminPage() {
                   <div className="relative w-full sm:w-60">
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
+                      aria-label="Buscar usuários"
                       placeholder="Buscar nome, email..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
@@ -333,6 +334,7 @@ export default function AdminPage() {
                     />
                   </div>
                   <select
+                    aria-label="Filtrar por cargo"
                     value={userRoleFilter}
                     onChange={(e) => setUserRoleFilter(e.target.value)}
                     className="bg-background text-sm border rounded-lg p-2 focus:ring-2 focus:ring-primary"
@@ -344,6 +346,7 @@ export default function AdminPage() {
                     <option value="admin">Administradores</option>
                   </select>
                   <select
+                    aria-label="Ordenar usuários"
                     value={userSortBy}
                     onChange={(e) => setUserSortBy(e.target.value)}
                     className="bg-background text-sm border rounded-lg p-2 focus:ring-2 focus:ring-primary"
@@ -383,7 +386,7 @@ export default function AdminPage() {
                           <td className="px-4 py-3 min-w-[200px]">
                             <div className="flex items-center space-x-3">
                               <Avatar className="h-8 w-8">
-                                <AvatarImage src={user.avatar_url || ''} />
+                                <AvatarImage src={user.avatar_url || ''} alt="" />
                                 <AvatarFallback>{user.full_name?.charAt(0) || user.email?.charAt(0) || 'U'}</AvatarFallback>
                               </Avatar>
                               <div>
@@ -399,6 +402,7 @@ export default function AdminPage() {
                           </td>
                           <td className="px-4 py-3">
                             <select
+                              aria-label={`Cargo de ${user.email}`}
                               value={user.role || 'student'}
                               onChange={(e) => handleUpdateRole(user.id, e.target.value)}
                               className="bg-transparent text-sm border rounded p-1 w-full max-w-[120px]"
@@ -411,9 +415,9 @@ export default function AdminPage() {
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center space-x-1">
-                              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleUpdateCredits(user.id, -1)}><Minus className="h-3 w-3" /></Button>
+                              <Button aria-label="Remover 1 crédito" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleUpdateCredits(user.id, -1)}><Minus className="h-3 w-3" /></Button>
                               <span className="font-semibold text-xs min-w-[20px] text-center">{user.credits}</span>
-                              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleUpdateCredits(user.id, 1)}><Plus className="h-3 w-3" /></Button>
+                              <Button aria-label="Adicionar 1 crédito" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleUpdateCredits(user.id, 1)}><Plus className="h-3 w-3" /></Button>
                             </div>
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
@@ -433,7 +437,7 @@ export default function AdminPage() {
                             >
                               Créditos
                             </Button>
-                            <Button
+                            <Button aria-label="Excluir usuário"
                               variant="destructive" size="icon" className="h-8 w-8"
                               onClick={() => {
                                 setSelectedUserForDelete(user)
@@ -465,6 +469,7 @@ export default function AdminPage() {
                   <div className="relative w-full sm:w-60">
                     <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
+                      aria-label="Buscar submissões"
                       placeholder="Buscar por nome, curso, faculdade..."
                       value={submissionSearchTerm}
                       onChange={(e) => setSubmissionSearchTerm(e.target.value)}

@@ -457,7 +457,7 @@ ${analysis.name}`)
         <div className="flex flex-col space-y-4 md:flex-row md:justify-between md:items-center md:space-y-0">
           <div className="flex items-center space-x-3">
             {isMobile && (
-              <Button 
+              <Button aria-label="Voltar" 
                 id="back-button"
                 variant="ghost" 
                 size="icon"
@@ -471,12 +471,13 @@ ${analysis.name}`)
               {isEditingTitle ? (
                 <div className="flex items-center gap-2 mb-2">
                   <Input
+                    aria-label="Título da análise"
                     value={editingTitle}
                     onChange={(e) => setEditingTitle(e.target.value)}
                     className="text-lg md:text-2xl font-bold"
                     disabled={savingTitle}
                   />
-                  <Button
+                  <Button aria-label="Salvar título"
                     size="sm"
                     variant="outline"
                     onClick={handleSaveTitle}
@@ -484,7 +485,7 @@ ${analysis.name}`)
                   >
                     {savingTitle ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                   </Button>
-                  <Button
+                  <Button aria-label="Cancelar edição"
                     size="sm"
                     variant="ghost"
                     onClick={() => {
@@ -501,7 +502,7 @@ ${analysis.name}`)
                   <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white truncate">
                     Análise de {analysis.name}
                   </h1>
-                  <Button
+                  <Button aria-label="Editar título"
                     size="sm"
                     variant="ghost"
                     onClick={() => setIsEditingTitle(true)}
@@ -820,7 +821,7 @@ ${analysis.name}`)
                     </Avatar>
                     <div>
                       <h4 className="font-semibold text-foreground text-sm md:text-base">Amanda Rodrigues</h4>
-                      <p className="text-xs text-muted-foreground">Dev Senior & Tech Lead</p>
+                      <p className="text-xs text-muted-foreground">Dev Sênior & Tech Lead</p>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mb-4 line-clamp-3">

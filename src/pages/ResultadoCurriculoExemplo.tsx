@@ -153,7 +153,7 @@ export default function ResultadoCurriculoExemplo() {
         <div className="flex flex-col space-y-4 md:flex-row md:justify-between md:items-center md:space-y-0">
           <div className="flex items-center space-x-3">
             {isMobile && (
-              <Button 
+              <Button aria-label="Voltar" 
                 variant="ghost" 
                 size="icon"
                 onClick={() => navigate(-1)}

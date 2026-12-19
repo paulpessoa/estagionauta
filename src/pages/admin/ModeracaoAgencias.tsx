@@ -414,6 +414,7 @@ export default function ModeracaoAgencias() {
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
+                  aria-label="Buscar agências"
                   placeholder="Buscar agências..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -533,6 +534,7 @@ export default function ModeracaoAgencias() {
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
+                  aria-label="Buscar avaliações"
                   placeholder="Buscar comentários, justificativas..."
                   value={reviewSearchTerm}
                   onChange={(e) => setReviewSearchTerm(e.target.value)}
@@ -653,6 +655,7 @@ export default function ModeracaoAgencias() {
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
+                  aria-label="Buscar feedbacks"
                   placeholder="Buscar por email ou comentário..."
                   value={feedbackSearchTerm}
                   onChange={(e) => setFeedbackSearchTerm(e.target.value)}
@@ -776,6 +779,7 @@ function FeedbackCard({ feedback }: { feedback: any }) {
                 <p className="font-medium text-blue-800 dark:text-blue-300">Resposta via E-mail para {feedback.email}</p>
                 <textarea 
                   className="w-full p-2 text-sm rounded-md border min-h-[80px]"
+                  aria-label="Resposta ao usuário"
                   placeholder="Escreva sua resposta..."
                   value={replyMessage}
                   onChange={(e) => setReplyMessage(e.target.value)}

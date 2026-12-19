@@ -188,14 +188,14 @@ export default function CalculadoraRecessoPage() {
                 </div>
 
                 <div>
-                  <Label>Horas diárias</Label>
+                  <Label htmlFor="horasDiarias">Horas diárias</Label>
                   <Select
                     value={formData.horasDiarias}
                     onValueChange={(value) =>
                       updateFormData("horasDiarias", value)
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="horasDiarias">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -207,14 +207,14 @@ export default function CalculadoraRecessoPage() {
                 </div>
 
                 <div>
-                  <Label>Dias por semana</Label>
+                  <Label htmlFor="diasSemana">Dias por semana</Label>
                   <Select
                     value={formData.diasSemana}
                     onValueChange={(value) =>
                       updateFormData("diasSemana", value)
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="diasSemana">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

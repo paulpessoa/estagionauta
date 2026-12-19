@@ -314,7 +314,7 @@ export default function SimuladorEntrevistas() {
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
       interested: 'Interessado',
-      applied: 'Candidato',
+      applied: 'Candidatado',
       test: 'Teste',
       group_dynamics: 'Dinâmica em Grupo',
       interview: 'Entrevista',
@@ -712,7 +712,7 @@ export default function SimuladorEntrevistas() {
                               </Badge>
                             )}
                           </div>
-                          <Button
+                          <Button aria-label="Excluir simulação"
                             variant="ghost"
                             size="icon"
                             className="h-6 w-6 text-muted-foreground hover:text-red-500 z-10"
@@ -1168,7 +1168,7 @@ export default function SimuladorEntrevistas() {
               {/* Chat Header */}
               <div className="sticky top-14 z-50 px-6 py-4 border-b border-muted/60 flex items-center justify-between bg-muted/10 backdrop-blur-md bg-background/80">
                 <div className="flex items-center gap-3">
-                  <Button
+                  <Button aria-label="Voltar"
                     onClick={() => {
                       navigate("/simulador-entrevistas")
                     }}
@@ -1294,7 +1294,7 @@ export default function SimuladorEntrevistas() {
                               <button
                                 onClick={() => speakText(msg.content, true)}
                                 className="absolute -right-10 top-2 p-1.5 text-muted-foreground hover:text-violet-600 hover:bg-violet-100 rounded-full transition-all opacity-100"
-                                title="Ouvir reposta"
+                                title="Ouvir resposta"
                               >
                                 <Volume2 className="h-4 w-4" />
                               </button>
@@ -1523,6 +1523,7 @@ export default function SimuladorEntrevistas() {
                         <span className="text-xs font-medium">Modo Voz</span>
                       </Button>
                       <Input
+                        aria-label="Sua resposta"
                         placeholder="Escreva sua resposta para o entrevistador..."
                         value={answerInput}
                         onChange={(e) => setAnswerInput(e.target.value)}
@@ -1530,7 +1531,7 @@ export default function SimuladorEntrevistas() {
                         className="flex-1 border-muted focus-visible:ring-violet-500 bg-card/80"
                         required
                       />
-                      <Button
+                      <Button aria-label="Enviar resposta"
                         type="submit"
                         disabled={actionLoading || !answerInput.trim()}
                         className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white px-5 shadow-sm"

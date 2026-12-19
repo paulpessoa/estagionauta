@@ -407,29 +407,29 @@ export default function Configuracoes() {
             <CardContent className="space-y-4">
               <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground uppercase font-bold tracking-wider">URL de Conexão (SSE)</Label>
+                  <Label htmlFor="mcp-url" className="text-xs text-muted-foreground uppercase font-bold tracking-wider">URL de Conexão (SSE)</Label>
                   <div className="flex gap-2">
-                    <Input
+                    <Input id="mcp-url"
                       readOnly
                       value="https://estagionauta-mcp.paulmspessoa.workers.dev/mcp"
                       className="bg-background font-mono text-xs text-sky-600 dark:text-sky-400 select-all"
                     />
-                    <Button variant="outline" size="icon" onClick={handleCopyUrl} className="shrink-0">
+                    <Button aria-label="Copiar URL de conexão" variant="outline" size="icon" onClick={handleCopyUrl} className="shrink-0">
                       {copiedUrl ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Seu Token de Acesso Temporário (JWT)</Label>
+                  <Label htmlFor="mcp-token" className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Seu Token de Acesso Temporário (JWT)</Label>
                   <div className="flex gap-2">
-                    <Input
+                    <Input id="mcp-token"
                       readOnly
                       type="password"
                       value={sessionToken}
                       className="bg-background font-mono text-xs select-all"
                     />
-                    <Button variant="outline" size="icon" onClick={handleCopyToken} className="shrink-0" disabled={!sessionToken}>
+                    <Button aria-label="Copiar token" variant="outline" size="icon" onClick={handleCopyToken} className="shrink-0" disabled={!sessionToken}>
                       {copiedToken ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                     </Button>
                   </div>

@@ -70,7 +70,7 @@ export function CommentReportModal({ isOpen, onClose, commentId }: CommentReport
           <div className="space-y-2">
             <Label htmlFor="reason">Motivo da denúncia *</Label>
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger>
+              <SelectTrigger id="reason">
                 <SelectValue placeholder="Selecione o motivo" />
               </SelectTrigger>
               <SelectContent>

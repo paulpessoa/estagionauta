@@ -399,7 +399,7 @@ export default function Perfil() {
                 <div>
                   <Label htmlFor="period">Período</Label>
                   <Select value={profileData.period} onValueChange={(value) => setProfileData({ ...profileData, period: value })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="period">
                       <SelectValue placeholder="Selecione o período" />
                     </SelectTrigger>
                     <SelectContent>
@@ -457,7 +457,7 @@ export default function Perfil() {
               ) : (
                 profileData.experiences.map((exp, index) => (
                   <div key={index} className="p-4 border border-border rounded-lg bg-muted/10 relative space-y-4">
-                    <Button
+                    <Button aria-label="Remover experiência"
                       type="button"
                       variant="ghost"
                       size="icon"
@@ -468,8 +468,8 @@ export default function Perfil() {
                     </Button>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label>Empresa / Organização *</Label>
-                        <Input
+                        <Label htmlFor={`exp-company-${index}`}>Empresa / Organização *</Label>
+                        <Input id={`exp-company-${index}`}
                           value={exp.company || ''}
                           onChange={(e) => handleExperienceChange(index, 'company', e.target.value)}
                           placeholder="Ex: Tech Solutions Inc"
@@ -477,8 +477,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Cargo / Posição *</Label>
-                        <Input
+                        <Label htmlFor={`exp-position-${index}`}>Cargo / Posição *</Label>
+                        <Input id={`exp-position-${index}`}
                           value={exp.position || ''}
                           onChange={(e) => handleExperienceChange(index, 'position', e.target.value)}
                           placeholder="Ex: Desenvolvedor Front-end"
@@ -486,8 +486,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Data de Início *</Label>
-                        <Input
+                        <Label htmlFor={`exp-start-${index}`}>Data de Início *</Label>
+                        <Input id={`exp-start-${index}`}
                           value={exp.startDate || ''}
                           onChange={(e) => handleExperienceChange(index, 'startDate', e.target.value)}
                           placeholder="Ex: Jan 2023"
@@ -495,8 +495,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Data de Fim (ou "Atual")</Label>
-                        <Input
+                        <Label htmlFor={`exp-end-${index}`}>Data de Fim (ou "Atual")</Label>
+                        <Input id={`exp-end-${index}`}
                           value={exp.current ? 'Atual' : (exp.endDate || '')}
                           disabled={exp.current}
                           onChange={(e) => handleExperienceChange(index, 'endDate', e.target.value)}
@@ -519,8 +519,8 @@ export default function Perfil() {
                         </Label>
                       </div>
                       <div className="md:col-span-2">
-                        <Label>Principais Atividades e Conquistas *</Label>
-                        <Textarea
+                        <Label htmlFor={`exp-description-${index}`}>Principais Atividades e Conquistas *</Label>
+                        <Textarea id={`exp-description-${index}`}
                           value={exp.description || ''}
                           onChange={(e) => handleExperienceChange(index, 'description', e.target.value)}
                           placeholder="Descreva suas conquistas, projetos em que trabalhou e tecnologias que utilizou diariamente."
@@ -561,7 +561,7 @@ export default function Perfil() {
               ) : (
                 profileData.education.map((edu, index) => (
                   <div key={index} className="p-4 border border-border rounded-lg bg-muted/10 relative space-y-4">
-                    <Button
+                    <Button aria-label="Remover formação"
                       type="button"
                       variant="ghost"
                       size="icon"
@@ -572,8 +572,8 @@ export default function Perfil() {
                     </Button>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label>Instituição *</Label>
-                        <Input
+                        <Label htmlFor={`edu-institution-${index}`}>Instituição *</Label>
+                        <Input id={`edu-institution-${index}`}
                           value={edu.institution || ''}
                           onChange={(e) => handleEducationChange(index, 'institution', e.target.value)}
                           placeholder="Ex: USP - Universidade de São Paulo"
@@ -581,8 +581,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Nível (Grau) *</Label>
-                        <Input
+                        <Label htmlFor={`edu-degree-${index}`}>Nível (Grau) *</Label>
+                        <Input id={`edu-degree-${index}`}
                           value={edu.degree || ''}
                           onChange={(e) => handleEducationChange(index, 'degree', e.target.value)}
                           placeholder="Ex: Bacharelado, Tecnólogo, Técnico"
@@ -590,8 +590,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div className="md:col-span-2">
-                        <Label>Área / Curso *</Label>
-                        <Input
+                        <Label htmlFor={`edu-field-${index}`}>Área / Curso *</Label>
+                        <Input id={`edu-field-${index}`}
                           value={edu.fieldOfStudy || ''}
                           onChange={(e) => handleEducationChange(index, 'fieldOfStudy', e.target.value)}
                           placeholder="Ex: Análise e Desenvolvimento de Sistemas"
@@ -599,8 +599,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Data de Início *</Label>
-                        <Input
+                        <Label htmlFor={`edu-start-${index}`}>Data de Início *</Label>
+                        <Input id={`edu-start-${index}`}
                           value={edu.startDate || ''}
                           onChange={(e) => handleEducationChange(index, 'startDate', e.target.value)}
                           placeholder="Ex: 2021"
@@ -608,8 +608,8 @@ export default function Perfil() {
                         />
                       </div>
                       <div>
-                        <Label>Conclusão</Label>
-                        <Input
+                        <Label htmlFor={`edu-end-${index}`}>Conclusão</Label>
+                        <Input id={`edu-end-${index}`}
                           value={edu.current ? 'Cursando' : (edu.endDate || '')}
                           disabled={edu.current}
                           onChange={(e) => handleEducationChange(index, 'endDate', e.target.value)}
@@ -649,9 +649,9 @@ export default function Perfil() {
             <CardContent className="space-y-6">
               {/* Competências */}
               <div className="space-y-2">
-                <Label>Habilidades Técnicas e Interpessoais</Label>
+                <Label htmlFor="skill-input">Habilidades Técnicas e Interpessoais</Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input id="skill-input"
                     value={skillInput}
                     onChange={(e) => setSkillInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -670,10 +670,10 @@ export default function Perfil() {
                   {profileData.skills.map((skill, idx) => (
                     <Badge key={idx} variant="secondary" className="px-3 py-1 flex items-center gap-1.5 bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200">
                       {skill}
-                      <button
+                      <button aria-label={`Remover habilidade ${skill}`}
                         type="button"
                         onClick={() => handleRemoveSkill(skill)}
-                        className="text-violet-500 hover:text-violet-800 focus:outline-none"
+                        className="text-violet-500 hover:text-violet-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-sm"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -684,9 +684,9 @@ export default function Perfil() {
 
               {/* Idiomas */}
               <div className="space-y-2">
-                <Label>Idiomas</Label>
+                <Label htmlFor="language-input">Idiomas</Label>
                 <div className="flex gap-2">
-                  <Input
+                  <Input id="language-input"
                     value={languageInput}
                     onChange={(e) => setLanguageInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -705,10 +705,10 @@ export default function Perfil() {
                   {profileData.languages.map((lang, idx) => (
                     <Badge key={idx} variant="secondary" className="px-3 py-1 flex items-center gap-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200">
                       {lang}
-                      <button
+                      <button aria-label={`Remover idioma ${lang}`}
                         type="button"
                         onClick={() => handleRemoveLanguage(lang)}
-                        className="text-indigo-500 hover:text-indigo-800 focus:outline-none"
+                        className="text-indigo-500 hover:text-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-sm"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
