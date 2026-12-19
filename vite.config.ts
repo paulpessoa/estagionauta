@@ -60,13 +60,11 @@ export default defineConfig(({ mode }) => ({
             if (id.includes('@supabase')) {
               return 'vendor-supabase';
             }
-            if (id.includes('recharts') || id.includes('chart.js') || id.includes('react-chartjs-2')) {
-              return 'vendor-charts';
+            // Only the core used by every page is grouped. Everything else is left to Rollup,
+            // so libraries used by lazy routes stay out of the first load.
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|@remix-run\/router|scheduler)\//.test(id)) {
+              return 'vendor';
             }
-            if (id.includes('@hello-pangea/dnd') || id.includes('dnd')) {
-              return 'vendor-dnd';
-            }
-            return 'vendor';
           }
         }
       }
