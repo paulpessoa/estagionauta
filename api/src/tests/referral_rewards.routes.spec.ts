@@ -174,6 +174,7 @@ describe('Referral & Rewards Router Integration Tests', () => {
           return {
             select: vi.fn().mockReturnThis(),
             eq: vi.fn().mockReturnThis(),
+            gte: vi.fn().mockResolvedValue({ count: 0, error: null }),
             maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
             insert: vi.fn().mockResolvedValue({ error: null })
           } as any;

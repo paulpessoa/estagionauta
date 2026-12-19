@@ -4,7 +4,9 @@ import { zValidator } from '@hono/zod-validator';
 import { authMiddleware, type Env } from '../middleware/auth.middleware.js';
 import { adminMiddleware } from '../middleware/admin.middleware.js';
 import { supabaseAdmin } from '../services/supabase.service.js';
+import { randomBytes } from 'node:crypto';
 import { env } from '../config/env.js';
+import { escapeHtml } from '../services/html-escape.js';
 
 const app = new Hono<Env>();
 
@@ -36,8 +38,8 @@ const replyEmailSchema = z.object({
 const feedbackJotformSchema = z.object({
   email: z.string().email(),
   rating: z.number().int().min(1).max(5),
-  comment: z.string().optional(),
-  source: z.string().default('jotform'),
+  comment: z.string().max(2000).optional(),
+  source: z.string().max(50).default('jotform'),
 });
 
 // GET /api/admin/stats - Retrieve consolidated statistics
@@ -761,7 +763,8 @@ app.post('/jotform/import', authMiddleware, adminMiddleware, zValidator('json', 
         continue;
       }
 
-      const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
+      // Unguessable throwaway password: the user sets their own through the recovery link below.
+      const tempPassword = randomBytes(18).toString('base64url') + 'A1!';
       const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email: user.email,
         email_confirm: true,
@@ -928,7 +931,7 @@ app.post('/jotform/import', authMiddleware, adminMiddleware, zValidator('json', 
           <!-- Main content -->
           <div style="margin-bottom: 28px;">
             <p style="margin: 0 0 16px 0; color: #374151; font-size: 15px; line-height: 1.6;">
-              Oi ${user.full_name},
+              Oi ${escapeHtml(user.full_name)},
             </p>
             
             <p style="margin: 0 0 16px 0; color: #374151; font-size: 15px; line-height: 1.6;">
