@@ -24,6 +24,7 @@ const rateLimitRules = {
   '/api/email/send': { windowMs: 10 * 60 * 1000, max: 5 }, // 5 emails per 10 mins
   '/api/analysis/analyze': { windowMs: 10 * 60 * 1000, max: 5 }, // 5 analyses per 10 mins
   '/api/simulator/start': { windowMs: 10 * 60 * 1000, max: 5 }, // 5 simulations per 10 mins
+  '/api/admin/feedback-jotform': { windowMs: 10 * 60 * 1000, max: 10 }, // public form, no login
   default: { windowMs: 60 * 1000, max: 100 }, // default 100 req/min
 };
 

@@ -12,6 +12,13 @@ const app = new Hono<Env>();
 /** Max recipients a user can reach through curriculum sharing in a rolling 24h window. */
 export const DAILY_SHARE_LIMIT = 20;
 
+/**
+ * Users with a send in progress. The daily cap counts logged rows, so parallel requests
+ * would all see the same count; one send at a time per user closes that gap on our
+ * single Render instance (check and add are synchronous, hence atomic in one process).
+ */
+const sendsInFlight = new Set<string>();
+
 /** Accepts only http(s) URLs, so `javascript:` and other schemes never reach an href. */
 const isHttpUrl = (value: string) => {
   try {
@@ -237,6 +244,11 @@ app.post('/send', authMiddleware, zValidator('json', emailSchema), async (c) => 
     return c.json({ error: 'Serviço de e-mail não configurado neste ambiente (BREVO_API_KEY ausente)' }, 503);
   }
 
+  if (sendsInFlight.has(user.id)) {
+    return c.json({ error: 'Já existe um envio em andamento. Aguarde e tente novamente.' }, 429);
+  }
+  sendsInFlight.add(user.id);
+
   try {
     // Get sender's details from DB
     const { data: userProfile, error: profileError } = await supabaseAdmin
@@ -355,6 +367,8 @@ app.post('/send', authMiddleware, zValidator('json', emailSchema), async (c) => 
   } catch (err) {
     console.error('Email route general error:', err);
     return c.json({ error: 'Erro interno ao processar o envio de email' }, 500);
+  } finally {
+    sendsInFlight.delete(user.id);
   }
 });
 

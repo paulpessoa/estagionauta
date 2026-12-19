@@ -835,7 +835,8 @@ app.post('/jotform/import', authMiddleware, adminMiddleware, zValidator('json', 
               const urlPath = new URL(user.resume_url).pathname;
               const pathFilename = urlPath.substring(urlPath.lastIndexOf('/') + 1);
               if (pathFilename) {
-                originalFilename = decodeURIComponent(pathFilename);
+                // The name comes from the Jotform submitter: keep it a plain file name inside resumes/<id>/
+                originalFilename = decodeURIComponent(pathFilename).replace(/[^\w.-]/g, '_').replace(/^\.+/, '_').slice(0, 120);
               }
             } catch (urlErr) {
               console.error('Error parsing filename from resume URL:', urlErr);

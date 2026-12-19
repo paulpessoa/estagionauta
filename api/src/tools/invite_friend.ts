@@ -5,6 +5,9 @@ import { escapeHtml } from '../services/html-escape.js';
 /** Max invites a user can create in a rolling 24h window (each one may send an e-mail from our domain). */
 export const DAILY_INVITE_LIMIT = 10;
 
+/** Users with an invite in progress: keeps parallel calls from all passing the daily count at once. */
+const invitesInFlight = new Set<string>();
+
 export const inviteFriendDefinition = {
   type: 'function' as const,
   function: {
@@ -22,6 +25,10 @@ export const inviteFriendDefinition = {
 };
 
 export async function runInviteFriend(userId: string, args: { email: string; name: string }) {
+  if (invitesInFlight.has(userId)) {
+    return { error: 'Já existe um convite sendo enviado. Aguarde um instante e tente de novo.' };
+  }
+  invitesInFlight.add(userId);
   try {
     const { email, name } = args;
     const cleanEmail = String(email ?? '').trim().toLowerCase();
@@ -229,5 +236,7 @@ Equipe Estagionauta
   } catch (err: any) {
     console.error('Unexpected error in invite_friend tool:', err);
     return { error: `Erro ao convidar amigo: ${err.message}` };
+  } finally {
+    invitesInFlight.delete(userId);
   }
 }

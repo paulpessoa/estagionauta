@@ -129,6 +129,16 @@ describe('POST /send daily cap', () => {
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('lets only one of two parallel sends through, so both cannot pass the same count', async () => {
+    mockDb(0);
+    fetchMock.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return { ok: true, json: async () => ({ messageId: 'm1' }) };
+    });
+    const statuses = (await Promise.all([send(), send()])).map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 429]);
+  });
 });
 
 describe('invite_friend tool', () => {
@@ -154,6 +164,20 @@ describe('invite_friend tool', () => {
     const result: any = await runInviteFriend(USER_ID, { name: 'Bob', email: 'bob@test.com' });
     expect(result.error).toContain('limite');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses a second invite while the first one is still running', async () => {
+    mockDb(0);
+    fetchMock.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return { ok: true, json: async () => ({ messageId: 'm1' }), text: async () => '' };
+    });
+    const results: any[] = await Promise.all([
+      runInviteFriend(USER_ID, { name: 'A', email: 'a@test.com' }),
+      runInviteFriend(USER_ID, { name: 'B', email: 'b@test.com' }),
+    ]);
+    expect(results.filter((r) => r.success)).toHaveLength(1);
+    expect(results.filter((r) => r.error)).toHaveLength(1);
   });
 
   it('escapes the invitee and referrer names in the e-mail HTML', async () => {
