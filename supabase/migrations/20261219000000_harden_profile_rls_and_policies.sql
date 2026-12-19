@@ -27,6 +27,10 @@
 --    resume in the bucket. Only the API (service role) touches it, so the two
 --    client policies are dropped. The analysis-screenshots bucket policies
 --    (anon upload, anyone reads) have no user either and are dropped too.
+-- 5-8. Same class of hole in other tables (see each section): agency creators
+--    approving/verifying themselves, review authors approving their own
+--    review, analysis owners rewriting user_id/email/status or inserting fake
+--    analyses, and any logged-in user uploading to agency-logos.
 --
 -- Idempotent: CREATE OR REPLACE, DROP ... IF EXISTS, ALTER FUNCTION guarded by
 -- to_regprocedure. Safe to run twice.
@@ -95,7 +99,14 @@ DROP POLICY IF EXISTS "System can create screenshots" ON public.analysis_screens
 DROP POLICY IF EXISTS "Anyone can submit feedback" ON public.feedbacks;
 CREATE POLICY "Anyone can submit feedback" ON public.feedbacks
   FOR INSERT TO anon, authenticated
-  WITH CHECK (status = 'pending' AND source IS NULL);
+  WITH CHECK (
+    status = 'pending'
+    AND source IS NULL
+    -- The front has no maxLength today; these limits are far above real use
+    -- and only stop anonymous bulk payloads.
+    AND char_length(email) <= 320
+    AND (comment IS NULL OR char_length(comment) <= 5000)
+  );
 
 -- ---------------------------------------------------------------------------
 -- 3. search_path on SECURITY DEFINER functions
@@ -132,6 +143,176 @@ DROP POLICY IF EXISTS "Users can upload curriculum files" ON storage.objects;
 DROP POLICY IF EXISTS "Users can view own curriculum files" ON storage.objects;
 DROP POLICY IF EXISTS "System can upload screenshots" ON storage.objects;
 DROP POLICY IF EXISTS "Users can view screenshots" ON storage.objects;
+
+-- ---------------------------------------------------------------------------
+-- 5. agencies: creators cannot approve or verify themselves
+-- ---------------------------------------------------------------------------
+-- Moderation is done by admins/moderators from the client
+-- (src/pages/admin/ModeracaoAgencias.tsx), so they keep full access, matching
+-- the "Admins can manage all agencies" policy. Students insert with
+-- status 'pending' (AddAgencyModal, CadastroAgencia); the trigger forces the
+-- moderation columns on insert and blocks changing them on update.
+-- rating/total_reviews may change when called from update_agency_rating
+-- (a nested trigger, recomputed from approved reviews), never directly.
+
+CREATE OR REPLACE FUNCTION public.check_agency_write()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF current_user = 'postgres' OR auth.role() IS DISTINCT FROM 'authenticated'
+     OR public.is_admin_or_moderator(auth.uid()) THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    NEW.status := 'pending';
+    NEW.is_verified := false;
+    NEW.verified_by := NULL;
+    NEW.verified_at := NULL;
+    NEW.rating := 0;
+    NEW.total_reviews := 0;
+    RETURN NEW;
+  END IF;
+
+  IF OLD.status IS DISTINCT FROM NEW.status OR
+     OLD.is_verified IS DISTINCT FROM NEW.is_verified OR
+     OLD.verified_by IS DISTINCT FROM NEW.verified_by OR
+     OLD.verified_at IS DISTINCT FROM NEW.verified_at OR
+     OLD.created_by IS DISTINCT FROM NEW.created_by OR
+     (pg_trigger_depth() = 1 AND (
+       OLD.rating IS DISTINCT FROM NEW.rating OR
+       OLD.total_reviews IS DISTINCT FROM NEW.total_reviews))
+  THEN
+    RAISE EXCEPTION 'Não autorizado a aprovar, verificar ou alterar a nota da agência.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS enforce_agency_security ON public.agencies;
+CREATE TRIGGER enforce_agency_security
+  BEFORE INSERT OR UPDATE ON public.agencies
+  FOR EACH ROW EXECUTE FUNCTION public.check_agency_write();
+
+DROP POLICY IF EXISTS "Authenticated users can create agencies" ON public.agencies;
+CREATE POLICY "Authenticated users can create agencies" ON public.agencies
+  FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = created_by);
+
+DROP POLICY IF EXISTS "Users can update own agencies" ON public.agencies;
+CREATE POLICY "Users can update own agencies" ON public.agencies
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = created_by)
+  WITH CHECK (auth.uid() = created_by);
+
+-- ---------------------------------------------------------------------------
+-- 6. agency_reviews: authors cannot approve their own review
+-- ---------------------------------------------------------------------------
+-- AgencyReviewModal inserts with status 'pending'; the API (service role)
+-- also inserts pending. Moderators approve from ModeracaoAgencias. For other
+-- users: insert is forced to pending, moderation columns and ownership cannot
+-- change, and editing the content sends the review back to moderation.
+
+CREATE OR REPLACE FUNCTION public.check_agency_review_write()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF current_user = 'postgres' OR auth.role() IS DISTINCT FROM 'authenticated'
+     OR public.is_admin_or_moderator(auth.uid()) THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    NEW.status := 'pending';
+    NEW.is_moderated := false;
+    NEW.moderated_by := NULL;
+    NEW.moderated_at := NULL;
+    RETURN NEW;
+  END IF;
+
+  IF OLD.status IS DISTINCT FROM NEW.status OR
+     OLD.is_moderated IS DISTINCT FROM NEW.is_moderated OR
+     OLD.moderated_by IS DISTINCT FROM NEW.moderated_by OR
+     OLD.moderated_at IS DISTINCT FROM NEW.moderated_at OR
+     OLD.user_id IS DISTINCT FROM NEW.user_id OR
+     OLD.agency_id IS DISTINCT FROM NEW.agency_id
+  THEN
+    RAISE EXCEPTION 'Não autorizado a moderar ou transferir a avaliação.';
+  END IF;
+
+  IF OLD.rating IS DISTINCT FROM NEW.rating OR
+     OLD.comment IS DISTINCT FROM NEW.comment OR
+     OLD.justification IS DISTINCT FROM NEW.justification OR
+     OLD.title IS DISTINCT FROM NEW.title
+  THEN
+    NEW.status := 'pending';
+    NEW.is_moderated := false;
+    NEW.moderated_by := NULL;
+    NEW.moderated_at := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS enforce_agency_review_security ON public.agency_reviews;
+CREATE TRIGGER enforce_agency_review_security
+  BEFORE INSERT OR UPDATE ON public.agency_reviews
+  FOR EACH ROW EXECUTE FUNCTION public.check_agency_review_write();
+
+DROP POLICY IF EXISTS "Users can update own reviews" ON public.agency_reviews;
+CREATE POLICY "Users can update own reviews" ON public.agency_reviews
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- 7. curriculum_analysis: owner may only rename
+-- ---------------------------------------------------------------------------
+-- The only client write is the title (ResultadoCurriculo.tsx updates `name`).
+-- Analyses are created by the API with the service role, so the client
+-- INSERT policy is dropped: it let a user insert a fake analysis (any e-mail,
+-- or user_id NULL) and claim the "first_analysis" task reward.
+-- The trigger compares the whole row minus `name`, so new columns are
+-- protected by default.
+
+CREATE OR REPLACE FUNCTION public.check_curriculum_analysis_update()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF current_user = 'postgres' OR auth.role() IS DISTINCT FROM 'authenticated' THEN
+    RETURN NEW;
+  END IF;
+
+  IF (to_jsonb(NEW) - 'name') IS DISTINCT FROM (to_jsonb(OLD) - 'name') THEN
+    RAISE EXCEPTION 'Só é permitido alterar o título da análise.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS enforce_curriculum_analysis_security ON public.curriculum_analysis;
+CREATE TRIGGER enforce_curriculum_analysis_security
+  BEFORE UPDATE ON public.curriculum_analysis
+  FOR EACH ROW EXECUTE FUNCTION public.check_curriculum_analysis_update();
+
+DROP POLICY IF EXISTS "Users can update own analyses" ON public.curriculum_analysis;
+CREATE POLICY "Users can update own analyses" ON public.curriculum_analysis
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id OR auth.email() = email)
+  WITH CHECK (auth.uid() = user_id OR auth.email() = email);
+
+DROP POLICY IF EXISTS "Users can create analyses" ON public.curriculum_analysis;
+
+-- ---------------------------------------------------------------------------
+-- 8. Storage agency-logos: only admins/moderators upload
+-- ---------------------------------------------------------------------------
+-- The only client upload is EditAgencyModal (upsert: false), opened from the
+-- admin moderation page. Public read stays.
+
+DROP POLICY IF EXISTS "Users can upload agency logos" ON storage.objects;
+CREATE POLICY "Users can upload agency logos" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'agency-logos' AND
+    public.is_admin_or_moderator(auth.uid())
+  );
 
 -- ---------------------------------------------------------------------------
 -- ROLLBACK (run by hand only if something breaks)
@@ -175,3 +356,28 @@ DROP POLICY IF EXISTS "Users can view screenshots" ON storage.objects;
 -- CREATE POLICY "Users can view own curriculum files" ON storage.objects FOR SELECT USING (bucket_id = 'curriculum-files' AND auth.role() = 'authenticated');
 -- CREATE POLICY "System can upload screenshots" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'analysis-screenshots');
 -- CREATE POLICY "Users can view screenshots" ON storage.objects FOR SELECT USING (bucket_id = 'analysis-screenshots');
+--
+-- -- 5.
+-- DROP TRIGGER IF EXISTS enforce_agency_security ON public.agencies;
+-- DROP FUNCTION IF EXISTS public.check_agency_write();
+-- DROP POLICY IF EXISTS "Authenticated users can create agencies" ON public.agencies;
+-- CREATE POLICY "Authenticated users can create agencies" ON public.agencies FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+-- DROP POLICY IF EXISTS "Users can update own agencies" ON public.agencies;
+-- CREATE POLICY "Users can update own agencies" ON public.agencies FOR UPDATE USING (auth.uid() = created_by);
+--
+-- -- 6.
+-- DROP TRIGGER IF EXISTS enforce_agency_review_security ON public.agency_reviews;
+-- DROP FUNCTION IF EXISTS public.check_agency_review_write();
+-- DROP POLICY IF EXISTS "Users can update own reviews" ON public.agency_reviews;
+-- CREATE POLICY "Users can update own reviews" ON public.agency_reviews FOR UPDATE USING (auth.uid() = user_id);
+--
+-- -- 7.
+-- DROP TRIGGER IF EXISTS enforce_curriculum_analysis_security ON public.curriculum_analysis;
+-- DROP FUNCTION IF EXISTS public.check_curriculum_analysis_update();
+-- DROP POLICY IF EXISTS "Users can update own analyses" ON public.curriculum_analysis;
+-- CREATE POLICY "Users can update own analyses" ON public.curriculum_analysis FOR UPDATE USING (auth.uid() = user_id OR auth.email() = email);
+-- CREATE POLICY "Users can create analyses" ON public.curriculum_analysis FOR INSERT WITH CHECK (auth.uid() = user_id OR user_id IS NULL);
+--
+-- -- 8.
+-- DROP POLICY IF EXISTS "Users can upload agency logos" ON storage.objects;
+-- CREATE POLICY "Users can upload agency logos" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'agency-logos' AND auth.role() = 'authenticated');
