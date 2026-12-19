@@ -262,7 +262,7 @@ app.post('/send', authMiddleware, zValidator('json', emailSchema), async (c) => 
       return c.json({ error: 'Perfil do remetente não encontrado' }, 404);
     }
 
-    // Per-user daily cap: the IP rate limit alone can be bypassed (see t2 report),
+    // Per-user daily cap: an IP rate limit alone is not enough,
     // and each request reaches up to 5 recipients from our sender domain.
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { count: sentToday, error: countError } = await supabaseAdmin

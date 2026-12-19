@@ -38,7 +38,7 @@ const replyEmailSchema = z.object({
 const feedbackJotformSchema = z.object({
   email: z.string().email(),
   rating: z.number().int().min(1).max(5),
-  comment: z.string().max(2000).optional(),
+  comment: z.string().max(2000).nullish(),
   source: z.string().max(50).default('jotform'),
 });
 
