@@ -272,7 +272,8 @@ describe('Sprint 1 Rover Tools Tests', () => {
     it('sends email and logs invite', async () => {
       const mockMaybeSingleInvite = vi.fn().mockResolvedValue({ data: null });
       const mockEqInvite2 = vi.fn().mockReturnValue({ maybeSingle: mockMaybeSingleInvite });
-      const mockEqInvite = vi.fn().mockReturnValue({ eq: mockEqInvite2 });
+      const mockGteInvite = vi.fn().mockResolvedValue({ count: 0, error: null });
+      const mockEqInvite = vi.fn().mockReturnValue({ eq: mockEqInvite2, gte: mockGteInvite });
       const mockSelectInvite = vi.fn().mockReturnValue({ eq: mockEqInvite });
 
       const mockSingleProfile = vi.fn().mockResolvedValue({ data: { full_name: 'John', email: 'john@test.com', referral_code: 'CODE' }, error: null });

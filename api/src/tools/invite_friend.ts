@@ -1,5 +1,12 @@
 import { supabaseAdmin } from '../services/supabase.service.js';
 import { env } from '../config/env.js';
+import { escapeHtml } from '../services/html-escape.js';
+
+/** Max invites a user can create in a rolling 24h window (each one may send an e-mail from our domain). */
+export const DAILY_INVITE_LIMIT = 10;
+
+/** Users with an invite in progress: keeps parallel calls from all passing the daily count at once. */
+const invitesInFlight = new Set<string>();
 
 export const inviteFriendDefinition = {
   type: 'function' as const,
@@ -18,14 +25,18 @@ export const inviteFriendDefinition = {
 };
 
 export async function runInviteFriend(userId: string, args: { email: string; name: string }) {
+  if (invitesInFlight.has(userId)) {
+    return { error: 'Já existe um convite sendo enviado. Aguarde um instante e tente de novo.' };
+  }
+  invitesInFlight.add(userId);
   try {
     const { email, name } = args;
-    const cleanName = name && name.trim() ? name.trim() : email.split('@')[0];
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = String(email ?? '').trim().toLowerCase();
+    const cleanName = (name && name.trim() ? name.trim() : cleanEmail.split('@')[0]).slice(0, 100);
 
     // 1. Validar e-mail
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(cleanEmail) || cleanEmail.length > 254) {
       return { error: 'O endereço de e-mail fornecido é inválido.' };
     }
 
@@ -70,16 +81,33 @@ export async function runInviteFriend(userId: string, args: { email: string; nam
       };
     }
 
+    // 4.1. Teto diário de convites (o anti-abuso do Rover não vale para quem usa chave própria)
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: invitesToday, error: countErr } = await supabaseAdmin
+      .from('referral_invites')
+      .select('id', { count: 'exact', head: true })
+      .eq('referrer_id', userId)
+      .gte('created_at', since);
+
+    if (countErr) {
+      console.error('Error counting referral invites in tool:', countErr);
+      return { error: 'Não foi possível verificar seus convites agora. Tente novamente mais tarde.' };
+    }
+
+    if ((invitesToday ?? 0) >= DAILY_INVITE_LIMIT) {
+      return { error: `Você atingiu o limite de ${DAILY_INVITE_LIMIT} convites por dia. Tente novamente amanhã.` };
+    }
+
     const referralCode = referrer.referral_code || userId.replace(/-/g, '').substring(0, 8).toUpperCase();
     const referralUrl = `${env.CLIENT_URL}/r/${referralCode}`;
-    const referrerName = referrer.full_name || 'Um amigo';
+    const referrerName = (referrer.full_name || 'Um amigo').slice(0, 100);
 
     // 4. Inserir convite na tabela do banco
     const { error: insertErr } = await supabaseAdmin
       .from('referral_invites')
       .insert({
         referrer_id: userId,
-        email: email.toLowerCase(),
+        email: cleanEmail,
         name: cleanName,
         status: 'pending'
       });
@@ -116,16 +144,16 @@ export async function runInviteFriend(userId: string, args: { email: string; nam
                 <h2>Convite Especial!</h2>
               </div>
               <div class="content">
-                <p>Olá, <strong>${cleanName}</strong>!</p>
-                <p>Seu amigo <strong>${referrerName}</strong> está usando o <strong>Estagionauta</strong> para conseguir as melhores vagas de estágio e treinar para processos seletivos.</p>
+                <p>Olá, <strong>${escapeHtml(cleanName)}</strong>!</p>
+                <p>Seu amigo <strong>${escapeHtml(referrerName)}</strong> está usando o <strong>Estagionauta</strong> para conseguir as melhores vagas de estágio e treinar para processos seletivos.</p>
                 <p>Ele te convidou para fazer parte da comunidade! Ao se cadastrar, você ganha <strong>5 créditos gratuitos</strong> para simular entrevistas com IA e analisar o seu currículo.</p>
                 <div style="text-align: center;">
-                  <a href="${referralUrl}" class="btn" style="color: white !important;">Aceitar Convite & Cadastrar</a>
+                  <a href="${escapeHtml(referralUrl)}" class="btn" style="color: white !important;">Aceitar Convite & Cadastrar</a>
                 </div>
-                <p style="margin-top: 20px; font-size: 13px; color: #666;">Caso o botão acima não funcione, copie e cole este link no seu navegador: <br>${referralUrl}</p>
+                <p style="margin-top: 20px; font-size: 13px; color: #666;">Caso o botão acima não funcione, copie e cole este link no seu navegador: <br>${escapeHtml(referralUrl)}</p>
               </div>
               <div class="footer">
-                <p>Esta mensagem foi enviada pelo Estagionauta a pedido de ${referrer.email}.</p>
+                <p>Esta mensagem foi enviada pelo Estagionauta a pedido de ${escapeHtml(referrer.email)}.</p>
               </div>
             </div>
           </body>
@@ -159,7 +187,7 @@ Equipe Estagionauta
             },
             to: [
               {
-                email: email,
+                email: cleanEmail,
                 name: cleanName,
               },
             ],
@@ -174,7 +202,7 @@ Equipe Estagionauta
           // Log email to DB
           const result = await response.json() as any;
           await supabaseAdmin.from('email_logs').insert({
-            to_email: email,
+            to_email: cleanEmail,
             from_email: env.BREVO_SENDER_EMAIL,
             subject: `${referrerName} te convidou para o Estagionauta!`,
             status: 'sent',
@@ -208,5 +236,7 @@ Equipe Estagionauta
   } catch (err: any) {
     console.error('Unexpected error in invite_friend tool:', err);
     return { error: `Erro ao convidar amigo: ${err.message}` };
+  } finally {
+    invitesInFlight.delete(userId);
   }
 }
