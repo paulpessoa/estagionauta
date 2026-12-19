@@ -32,8 +32,18 @@
 --    review, analysis owners rewriting user_id/email/status or inserting fake
 --    analyses, and any logged-in user uploading to agency-logos.
 --
+-- 9. user_tasks / referral_invites had FOR ALL policies: a student could delete
+--    their claimed task row and claim the reward again (claim_task_reward),
+--    or insert an invite already 'registered'. Only the API writes them.
+--
 -- Idempotent: CREATE OR REPLACE, DROP ... IF EXISTS, ALTER FUNCTION guarded by
--- to_regprocedure. Safe to run twice.
+-- to_regprocedure. Safe to run twice. All or nothing: wrapped in a transaction.
+--
+-- Apply ONLY through the SQL Editor, then mark it applied with
+-- `supabase migration repair --status applied 20261219000000`.
+-- Never `supabase db push` on this project: it can re-run the baseline.
+
+BEGIN;
 
 -- ---------------------------------------------------------------------------
 -- 1. user_profiles: protected columns + INSERT policy
@@ -96,6 +106,26 @@ DROP POLICY IF EXISTS "Service role can insert audit logs" ON public.admin_audit
 
 DROP POLICY IF EXISTS "System can create screenshots" ON public.analysis_screenshots;
 
+-- Client inserts (anon or authenticated) always become 'pending' without a
+-- source. A BEFORE trigger sets them, so the public form keeps working even if
+-- production has no default on feedbacks.status. The API (service role) keeps
+-- its own status/source (Jotform).
+CREATE OR REPLACE FUNCTION public.check_feedback_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF current_user <> 'postgres' AND auth.role() IN ('anon', 'authenticated') THEN
+    NEW.status := 'pending';
+    NEW.source := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS enforce_feedback_insert ON public.feedbacks;
+CREATE TRIGGER enforce_feedback_insert
+  BEFORE INSERT ON public.feedbacks
+  FOR EACH ROW EXECUTE FUNCTION public.check_feedback_insert();
+
 DROP POLICY IF EXISTS "Anyone can submit feedback" ON public.feedbacks;
 CREATE POLICY "Anyone can submit feedback" ON public.feedbacks
   FOR INSERT TO anon, authenticated
@@ -111,6 +141,8 @@ CREATE POLICY "Anyone can submit feedback" ON public.feedbacks
 -- ---------------------------------------------------------------------------
 -- 3. search_path on SECURITY DEFINER functions
 -- ---------------------------------------------------------------------------
+-- `extensions` is included because on Supabase uuid-ossp/pgcrypto live there;
+-- a production body of handle_new_user that calls them unqualified keeps working.
 
 DO $$
 DECLARE
@@ -128,7 +160,7 @@ BEGIN
   ]
   LOOP
     IF to_regprocedure(fn) IS NOT NULL THEN
-      EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', fn);
+      EXECUTE format('ALTER FUNCTION %s SET search_path = public, extensions, pg_temp', fn);
     ELSE
       RAISE NOTICE 'Function % not found, skipped', fn;
     END IF;
@@ -183,6 +215,22 @@ BEGIN
        OLD.total_reviews IS DISTINCT FROM NEW.total_reviews))
   THEN
     RAISE EXCEPTION 'Não autorizado a aprovar, verificar ou alterar a nota da agência.';
+  END IF;
+
+  -- Public data of an approved agency changed by its creator: back to moderation.
+  IF OLD.status = 'approved' AND (
+     OLD.name IS DISTINCT FROM NEW.name OR
+     OLD.description IS DISTINCT FROM NEW.description OR
+     OLD.email IS DISTINCT FROM NEW.email OR
+     OLD.phone IS DISTINCT FROM NEW.phone OR
+     OLD.website IS DISTINCT FROM NEW.website OR
+     OLD.instagram IS DISTINCT FROM NEW.instagram OR
+     OLD.address IS DISTINCT FROM NEW.address OR
+     OLD.city IS DISTINCT FROM NEW.city OR
+     OLD.state IS DISTINCT FROM NEW.state OR
+     OLD.logo_url IS DISTINCT FROM NEW.logo_url)
+  THEN
+    NEW.status := 'pending';
   END IF;
   RETURN NEW;
 END;
@@ -315,6 +363,26 @@ CREATE POLICY "Users can upload agency logos" ON storage.objects
   );
 
 -- ---------------------------------------------------------------------------
+-- 9. user_tasks and referral_invites: read-only for the owner
+-- ---------------------------------------------------------------------------
+-- The front never touches these tables; the API writes them with the service
+-- role (claim_task_reward, list_available_tasks, invite_friend, referral routes).
+
+DROP POLICY IF EXISTS "Users can manage their own tasks" ON public.user_tasks;
+DROP POLICY IF EXISTS "Users can view their own tasks" ON public.user_tasks;
+CREATE POLICY "Users can view their own tasks" ON public.user_tasks
+  FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can manage their own referral invites" ON public.referral_invites;
+DROP POLICY IF EXISTS "Users can view their own referral invites" ON public.referral_invites;
+CREATE POLICY "Users can view their own referral invites" ON public.referral_invites
+  FOR SELECT TO authenticated
+  USING (auth.uid() = referrer_id);
+
+COMMIT;
+
+-- ---------------------------------------------------------------------------
 -- ROLLBACK (run by hand only if something breaks)
 -- ---------------------------------------------------------------------------
 -- -- 1. old trigger body (only role and credit columns)
@@ -340,6 +408,8 @@ CREATE POLICY "Users can upload agency logos" ON storage.objects
 -- CREATE POLICY "System can create screenshots" ON public.analysis_screenshots FOR INSERT WITH CHECK (true);
 -- DROP POLICY IF EXISTS "Anyone can submit feedback" ON public.feedbacks;
 -- CREATE POLICY "Anyone can submit feedback" ON public.feedbacks FOR INSERT WITH CHECK (true);
+-- DROP TRIGGER IF EXISTS enforce_feedback_insert ON public.feedbacks;
+-- DROP FUNCTION IF EXISTS public.check_feedback_insert();
 --
 -- -- 3.
 -- ALTER FUNCTION public.is_admin(uuid) RESET search_path;
@@ -381,3 +451,9 @@ CREATE POLICY "Users can upload agency logos" ON storage.objects
 -- -- 8.
 -- DROP POLICY IF EXISTS "Users can upload agency logos" ON storage.objects;
 -- CREATE POLICY "Users can upload agency logos" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'agency-logos' AND auth.role() = 'authenticated');
+--
+-- -- 9.
+-- DROP POLICY IF EXISTS "Users can view their own tasks" ON public.user_tasks;
+-- CREATE POLICY "Users can manage their own tasks" ON public.user_tasks FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+-- DROP POLICY IF EXISTS "Users can view their own referral invites" ON public.referral_invites;
+-- CREATE POLICY "Users can manage their own referral invites" ON public.referral_invites FOR ALL USING (auth.uid() = referrer_id) WITH CHECK (auth.uid() = referrer_id);
