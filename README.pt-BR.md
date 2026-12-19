@@ -124,7 +124,7 @@ Copie `.env.example` para `.env` (raiz) e `api/.env.example` para `api/.env`. Ab
 | `VITE_GOOGLE_MAPS_API_KEY` | opcional | Mapa e geocodificação das agências |
 | `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` | só E2E | Login do Playwright (lido de `.env.test`) |
 
-**Backend (`api/.env`)** — validado na inicialização com Zod em `api/src/config/env.ts`
+**Backend (`api/.env`)**, validado na inicialização com Zod em `api/src/config/env.ts`
 
 | Variável | Obrigatória | Para quê |
 |---|---|---|
@@ -201,11 +201,11 @@ estagionauta/
 ## Documentação
 
 **Engenharia**
-- [Arquitetura](docs/architecture.pt-BR.md) — componentes, fluxos, diagramas de sequência, modelo de dados, trade-offs
-- [Desenho do sistema](docs/SYSTEM_DESIGN.md) — decisões de arquitetura e limites conhecidos (em inglês)
-- [Design system](docs/design-system.pt-BR.md) — tokens, tipografia, componentes (baseado no [DESIGN.md](docs/DESIGN.md))
-- [DESIGN.md](docs/DESIGN.md) — diretrizes originais de marca e visual
-- [AGENTS.md](AGENTS.md) — convenções, regras de segurança e diário do projeto para agentes de IA
+- [Arquitetura](docs/architecture.pt-BR.md): componentes, fluxos, diagramas de sequência, modelo de dados, trade-offs
+- [Desenho do sistema](docs/SYSTEM_DESIGN.md): decisões de arquitetura e limites conhecidos (em inglês)
+- [Design system](docs/design-system.pt-BR.md): tokens, tipografia, componentes (baseado no [DESIGN.md](docs/DESIGN.md))
+- [DESIGN.md](docs/DESIGN.md): diretrizes originais de marca e visual
+- [AGENTS.md](AGENTS.md): convenções, regras de segurança e diário do projeto para agentes de IA
 - [Configuração do Stripe](docs/STRIPE_SETUP.md) · [E-mail (Brevo)](docs/EMAIL.md)
 - [Fluxos do Rover (HTML)](docs/rover_flows.html) · [Diagrama de sequência BYOK (HTML)](docs/byok_sequence_diagram.html)
 - [Pipeline de dados de agências](api/scripts/agencies/README.md)
@@ -241,5 +241,5 @@ Ainda não há arquivo de licença, então todos os direitos são reservados ao 
 
 ## Autor
 
-**Paul Pessoa** — Frontend Engineer, Brasil
+**Paul Pessoa**, Frontend Engineer, Brasil
 [GitHub](https://github.com/paulpessoa) · [LinkedIn](https://linkedin.com/in/paulmspessoa)

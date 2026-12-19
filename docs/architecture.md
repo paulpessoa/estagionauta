@@ -8,9 +8,9 @@ This document describes how Estagionauta is built, based on the code in this rep
 
 Estagionauta is a monorepo with three deployable parts:
 
-- **`src/`** — React 18 + Vite SPA, deployed on Vercel (`vercel.json` rewrites every path to the SPA).
-- **`api/`** — Hono 4 HTTP API on Node, deployable with the Render blueprint (`render.yaml`, free plan, health check `/api/health`) or the multi-stage `Dockerfile` (Cloud Run is referenced in `docs/implementation_plan.md`).
-- **`supabase/`** — SQL migrations: tables, RLS policies, triggers and credit functions.
+- **`src/`**: React 18 + Vite SPA, deployed on Vercel (`vercel.json` rewrites every path to the SPA).
+- **`api/`**: Hono 4 HTTP API on Node, deployable with the Render blueprint (`render.yaml`, free plan, health check `/api/health`) or the multi-stage `Dockerfile` (Cloud Run is referenced in `docs/implementation_plan.md`).
+- **`supabase/`**: SQL migrations: tables, RLS policies, triggers and credit functions.
 
 `shared/types/` holds TypeScript types imported by both sides.
 

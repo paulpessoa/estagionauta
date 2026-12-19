@@ -1,35 +1,34 @@
-# 🚀 Configuração do Stripe - MVP Estagionauta
+# Configuração do Stripe (MVP Estagionauta)
 
-## 📋 Pré-requisitos
+## Pré-requisitos
 - Conta no Stripe (https://stripe.com)
 - Node.js instalado
 - Projeto Supabase configurado
 
----
 
-## 🔧 Passo a Passo - Configuração no Stripe
+## Passo a passo: configuração no Stripe
 
-### 1. **Criar Conta no Stripe**
+### 1. Criar conta no Stripe
 1. Acesse https://stripe.com
 2. Clique em "Start now"
 3. Preencha os dados da empresa
 4. Ative sua conta (pode usar modo teste inicialmente)
 
-### 2. **Configurar Produtos e Preços**
+### 2. Configurar produtos e preços
 
-#### **Acessar Dashboard**
+#### Acessar o dashboard
 1. Faça login no Stripe Dashboard
 2. Vá para **Products** no menu lateral
 
-#### **Criar Produto Principal**
+#### Criar produto principal
 1. Clique em **"Add product"**
 2. Nome: `Estagionauta - Créditos`
 3. Descrição: `Créditos para análise de currículos com IA`
 4. Clique em **"Save product"**
 
-#### **Criar Preços para Cada Plano**
+#### Criar preços para cada plano
 
-**⭐ Plano Cosmonauta:**
+**Plano Cosmonauta:**
 1. No produto criado, clique em **"Add price"**
 2. Tipo: `One-time`
 3. Valor: `4.00`
@@ -38,7 +37,7 @@
 6. Clique em **"Save price"**
 7. **Copie o Price ID** (ex: `price_1ABC123...`)
 
-**🚀 Plano Astronauta:**
+**Plano Astronauta:**
 1. Clique em **"Add price"** novamente
 2. Tipo: `One-time`
 3. Valor: `5.00`
@@ -47,7 +46,7 @@
 6. Clique em **"Save price"**
 7. **Copie o Price ID**
 
-**💼 Plano Comandante:**
+**Plano Comandante:**
 1. Clique em **"Add price"** novamente
 2. Tipo: `One-time`
 3. Valor: `15.00`
@@ -56,13 +55,13 @@
 6. Clique em **"Save price"**
 7. **Copie o Price ID**
 
-### 3. **Configurar Webhooks**
+### 3. Configurar webhooks
 
-#### **Acessar Webhooks**
+#### Acessar webhooks
 1. No menu lateral, vá para **Developers > Webhooks**
 2. Clique em **"Add endpoint"**
 
-#### **Configurar Endpoint**
+#### Configurar endpoint
 1. URL: `https://seu-dominio.com/api/webhooks/stripe`
 2. Eventos a escutar:
    - `checkout.session.completed`
@@ -71,18 +70,17 @@
 3. Clique em **"Add endpoint"**
 4. **Copie o Webhook Secret** (ex: `whsec_ABC123...`)
 
-### 4. **Obter Chaves de API**
+### 4. Obter chaves de API
 
-#### **Chaves Públicas e Secretas**
+#### Chaves públicas e secretas
 1. Vá para **Developers > API keys**
 2. **Copie a Publishable key** (ex: `pk_test_ABC123...`)
 3. **Copie a Secret key** (ex: `sk_test_ABC123...`)
 
----
 
-## 🔧 Configuração no Projeto
+## Configuração no projeto
 
-### 1. **Variáveis de Ambiente**
+### 1. Variáveis de ambiente
 
 Crie/atualize o arquivo `.env`:
 
@@ -97,7 +95,7 @@ STRIPE_SUCCESS_URL=https://seu-dominio.com/sucesso
 STRIPE_CANCEL_URL=https://seu-dominio.com/precos
 ```
 
-### 2. **Atualizar IDs dos Preços**
+### 2. Atualizar IDs dos preços
 
 No arquivo `src/lib/stripe.ts`, substitua os IDs temporários:
 
@@ -130,14 +128,14 @@ export const STRIPE_PLANS: StripePlan[] = [
 ]
 ```
 
-### 3. **Criar API Routes (Backend)**
+### 3. Criar rotas da API (backend)
 
-#### **Instalar Dependências**
+#### Instalar dependências
 ```bash
 npm install stripe
 ```
 
-#### **Criar API Route para Checkout**
+#### Criar rota de checkout
 Crie o arquivo `api/create-checkout-session.js`:
 
 ```javascript
@@ -186,7 +184,7 @@ export default async function handler(req, res) {
 }
 ```
 
-#### **Criar Webhook Handler**
+#### Criar handler de webhook
 Crie o arquivo `api/webhooks/stripe.js`:
 
 ```javascript
@@ -246,64 +244,61 @@ export default async function handler(req, res) {
 }
 ```
 
-### 4. **Testar a Integração**
+### 4. Testar a integração
 
-#### **Modo Teste**
+#### Modo de teste
 1. Use cartões de teste do Stripe:
    - Sucesso: `4242 4242 4242 4242`
    - Falha: `4000 0000 0000 0002`
 
-#### **Verificar Funcionamento**
+#### Verificar o funcionamento
 1. Faça uma compra de teste
 2. Verifique se os créditos foram adicionados
 3. Teste o webhook no dashboard do Stripe
 
----
 
-## 🚀 Deploy e Produção
+## Deploy e produção
 
-### 1. **Ativar Conta de Produção**
+### 1. Ativar conta de produção
 1. Complete a verificação da conta no Stripe
 2. Troque as chaves de teste pelas de produção
 3. Atualize as variáveis de ambiente
 
-### 2. **Configurar Domínio**
+### 2. Configurar domínio
 1. Atualize as URLs de sucesso/cancelamento
 2. Configure o webhook com o domínio de produção
 3. Teste o fluxo completo
 
-### 3. **Monitoramento**
+### 3. Monitoramento
 1. Configure alertas no Stripe
 2. Monitore logs de webhook
 3. Configure notificações de erro
 
----
 
-## 📝 Notas Importantes
+## Notas importantes
 
-### **Segurança**
-- ✅ Nunca exponha a Secret Key no frontend
-- ✅ Sempre valide webhooks
-- ✅ Use HTTPS em produção
-- ✅ Implemente rate limiting
+### Segurança
+- Nunca exponha a Secret Key no frontend
+- Sempre valide webhooks
+- Use HTTPS em produção
+- Implemente rate limiting
 
-### **MVP Features**
-- ✅ Pagamento único (one-time)
-- ✅ Cartão de crédito
-- ✅ Webhook para adicionar créditos
-- ✅ Página de sucesso
-- ✅ Tratamento de erros básico
+### Funcionalidades do MVP
+- Pagamento único (one-time)
+- Cartão de crédito
+- Webhook para adicionar créditos
+- Página de sucesso
+- Tratamento de erros básico
 
-### **Próximos Passos**
-- 🔄 PIX (pagamento brasileiro)
-- 🔄 Assinaturas recorrentes
-- 🔄 Cupons de desconto
-- 🔄 Relatórios de vendas
-- 🔄 Reembolsos automáticos
+### Próximos passos
+- PIX (pagamento brasileiro)
+- Assinaturas recorrentes
+- Cupons de desconto
+- Relatórios de vendas
+- Reembolsos automáticos
 
----
 
-## 🆘 Suporte
+## Suporte
 
 Se encontrar problemas:
 1. Verifique os logs do Stripe Dashboard
@@ -311,7 +306,7 @@ Se encontrar problemas:
 3. Verifique as variáveis de ambiente
 4. Consulte a documentação do Stripe
 
-**Links Úteis:**
+**Links úteis:**
 - [Stripe Documentation](https://stripe.com/docs)
 - [Stripe Testing](https://stripe.com/docs/testing)
 - [Webhook Testing](https://stripe.com/docs/webhooks/test) 

@@ -1,6 +1,6 @@
-# DESIGN.md — Estagionauta
+# DESIGN.md: Estagionauta
 
-> Design system for estagionauta.com.br — a platform connecting university students to internship opportunities, mentors, and career tools.
+> Design system for estagionauta.com.br. The platform connects university students with internship opportunities, mentors and career tools.
 
 ## Brand Identity
 
@@ -9,9 +9,8 @@
 **Tone**: Aspirational, trustworthy, youthful but professional. Like a supportive mentor who believes in your potential.
 **Audience**: Brazilian university students (18-25), digital natives, career-focused, budget-conscious.
 
-The brand metaphor is a **space mission** — the student is an astronaut navigating the universe of career possibilities. This informs the visual language without being childish or over-themed.
+The brand metaphor is a **space mission**: the student is an astronaut navigating the universe of career possibilities. This informs the visual language without being childish or over-themed.
 
----
 
 ## Color Palette
 
@@ -19,7 +18,7 @@ The brand metaphor is a **space mission** — the student is an astronaut naviga
 
 | Token | HSL | Hex | Usage |
 |-------|-----|-----|-------|
-| `--cosmic-indigo` | `245 58% 51%` | `#5B4AE4` | Primary brand color — CTAs, links, focus states |
+| `--cosmic-indigo` | `245 58% 51%` | `#5B4AE4` | Primary brand color for CTAs, links and focus states |
 | `--cosmic-indigo-light` | `245 80% 68%` | `#8B7EF2` | Hover states, secondary accents |
 | `--cosmic-indigo-dark` | `245 58% 40%` | `#463AB5` | Pressed states, dark mode primary |
 
@@ -63,7 +62,6 @@ The brand metaphor is a **space mission** — the student is an astronaut naviga
 --gradient-void: radial-gradient(ellipse at top, #1A1B33 0%, #0A0B14 70%);
 ```
 
----
 
 ## Typography
 
@@ -75,7 +73,7 @@ The brand metaphor is a **space mission** — the student is an astronaut naviga
 | **Body** | `Inter` | `system-ui, sans-serif` | 400-500 |
 | **Mono/Code** | `JetBrains Mono` | `monospace` | 400 |
 
-> **Why Space Grotesk**: Geometric, modern, slightly technical — matches the space theme without being playful. Excellent legibility. Free on Google Fonts.
+> **Why Space Grotesk**: Geometric, modern and slightly technical, which matches the space theme without being playful. Excellent legibility. Free on Google Fonts.
 > **Why Inter**: The gold standard for UI text. Optimized for screens, universally readable. Already widely used.
 
 ### Type Scale
@@ -92,7 +90,6 @@ The brand metaphor is a **space mission** — the student is an astronaut naviga
 | `body-sm` | 14px / 0.875rem | 400 | 1.5 | 0 | Secondary text, captions |
 | `label` | 12px / 0.75rem | 500 | 1.4 | 0.04em | Labels, badges, overlines |
 
----
 
 ## Spacing & Layout
 
@@ -122,7 +119,6 @@ The brand metaphor is a **space mission** — the student is an astronaut naviga
 - Single column on mobile (<768px)
 - Gap: `24px`
 
----
 
 ## Components
 
@@ -188,7 +184,6 @@ Placeholder text: --void-400
 - Active state: `--cosmic-indigo` icon + text
 - Inactive: `--void-400` icon + text
 
----
 
 ## Iconography
 
@@ -200,20 +195,19 @@ Placeholder text: --void-400
 ### Thematic Icons
 
 Use space-themed Lucide icons where natural:
-- `Rocket` — launch, start, CTA
-- `Star` — favorites, ratings, premium
-- `Sparkles` — AI features, analysis
-- `Globe` — map, agencies
-- `Award` — achievements, milestones
-- `GraduationCap` — education, students
-- `Briefcase` — internships, careers
+- `Rocket`: launch, start, CTA
+- `Star`: favorites, ratings, premium
+- `Sparkles`: AI features, analysis
+- `Globe`: map, agencies
+- `Award`: achievements, milestones
+- `GraduationCap`: education, students
+- `Briefcase`: internships, careers
 
----
 
 ## Motion & Animation
 
 ### Principles
-- Motion should feel **weightless** (space theme) — use ease-out curves
+- Motion should feel **weightless** (space theme): use ease-out curves
 - Never block interaction with animation
 - Reduce motion for users who prefer it (`prefers-reduced-motion`)
 
@@ -235,17 +229,15 @@ Use space-themed Lucide icons where natural:
 - **Analysis progress**: Pulsing gradient border during AI processing
 - **Card entrance**: Staggered fade-up on scroll (Framer Motion, 50ms stagger)
 
----
 
 ## Dark Mode
 
 - **Default mode**: Dark (matches space theme, preferred by young audience)
 - Light mode available via toggle
-- Use CSS custom properties for all colors — never hardcode
-- Dark mode backgrounds should feel like looking into deep space, not just "gray"
+- Use CSS custom properties for all colors. Never hardcode them.
+- Dark mode backgrounds should feel like looking into deep space, not like a flat gray surface
 - Cards in dark mode: slightly lighter than background with subtle border
 
----
 
 ## Responsive Breakpoints
 
@@ -256,7 +248,6 @@ Use space-themed Lucide icons where natural:
 | `desktop` | ≥ 1024px | Full layout, sticky sidebar, expanded cards |
 | `wide` | ≥ 1400px | Max container width, centered |
 
----
 
 ## Accessibility
 
@@ -267,21 +258,20 @@ Use space-themed Lucide icons where natural:
 - Keyboard navigation: all features accessible without mouse
 - Screen reader: meaningful alt text, aria-labels on icon-only buttons
 
----
 
 ## Do / Don't
 
 ### Do
-- Use the cosmic gradient sparingly — on hero CTAs, premium badges, key moments
-- Let whitespace breathe — students are scanning, not reading essays
+- Use the cosmic gradient sparingly: on hero CTAs, premium badges, key moments
+- Let whitespace breathe. Students are scanning, not reading essays.
 - Use illustrations/icons over stock photos where possible
 - Make success states feel rewarding (the student just took a step!)
-- Keep forms short — students have low patience for forms
+- Keep forms short. Students have low patience for forms.
 
 ### Don't
-- Don't overuse the space theme — it's a subtle undercurrent, not a theme park
+- Don't overuse the space theme. It's a subtle undercurrent.
 - Don't use more than 2 gradient instances per screen
-- Don't use pure black (`#000`) — use `--void-950` for depth
-- Don't use animations that take >400ms — it feels sluggish
-- Don't use serif fonts — they feel too formal for this audience
-- Don't use rainbow colors or random accent colors — stay within the palette
+- Don't use pure black (`#000`). Use `--void-950` for depth.
+- Don't use animations that take >400ms. They feel sluggish.
+- Don't use serif fonts. They feel too formal for this audience.
+- Don't use rainbow colors or random accent colors. Stay within the palette.
