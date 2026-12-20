@@ -260,6 +260,76 @@ describe('Sprint 2 Rover Tools & Guardrails Tests', () => {
       expect(result.expiredBatches).toHaveLength(1);
       expect(result.expiredBatches[0].amount).toBe(15);
     });
+
+    it('shows coupon and task bonus credits with their own expiry date', async () => {
+      const futureDate = new Date(Date.now() + 3600000 * 24 * 60).toISOString();
+      const pastDate = new Date(Date.now() - 3600000 * 24 * 2).toISOString();
+
+      const mockTxs = [
+        { type: 'bonus', amount: 5, expires_at: null, created_at: '2026-05-01T00:00:00Z' }, // boas-vindas
+        { type: 'bonus', amount: 15, expires_at: futureDate, created_at: '2026-05-02T00:00:00Z' }, // cupom
+        { type: 'bonus', amount: 2, expires_at: pastDate, created_at: '2026-05-03T00:00:00Z' }, // tarefa vencida
+        { type: 'usage', amount: 3, expires_at: null, created_at: '2026-05-04T00:00:00Z' },
+      ];
+
+      const mockOrder = vi.fn().mockResolvedValue({ data: mockTxs, error: null });
+      vi.mocked(supabaseAdmin.from).mockReturnValue({
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ order: mockOrder }) })
+      } as any);
+
+      const result: any = await runCheckCreditExpiry('user-123');
+
+      // 3 usados saem do bônus mais antigo (boas-vindas): sobram 2 sem validade e 15 com validade.
+      expect(result.bonusCredits).toBe(17);
+      expect(result.bonusBatches.map((b: any) => b.amount)).toEqual([2, 15]);
+      expect(result.bonusBatches[0].expiresAt).toBeNull();
+      expect(result.bonusBatches[1].expiresAt).not.toBeNull();
+      expect(result.expiredBonusBatches).toHaveLength(1);
+      expect(result.message).toContain('expiram em');
+      expect(result.message).toContain('Sem data de expiração');
+    });
+
+    it('spends across a bonus batch into the next purchase batch, like get_active_credits', async () => {
+      const futureDate = new Date(Date.now() + 3600000 * 24 * 30).toISOString();
+
+      const mockTxs = [
+        { type: 'bonus', amount: 5, expires_at: null, created_at: '2026-05-01T00:00:00Z' },
+        { type: 'purchase', amount: 10, expires_at: futureDate, created_at: '2026-05-02T00:00:00Z' },
+        { type: 'usage', amount: 8, expires_at: null, created_at: '2026-05-03T00:00:00Z' },
+      ];
+
+      const mockOrder = vi.fn().mockResolvedValue({ data: mockTxs, error: null });
+      vi.mocked(supabaseAdmin.from).mockReturnValue({
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ order: mockOrder }) })
+      } as any);
+
+      const result: any = await runCheckCreditExpiry('user-123');
+
+      // 8 usados: o bônus (5) acaba e 3 saem da compra, sobrando 7.
+      expect(result.bonusCredits).toBe(0);
+      expect(result.bonusBatches).toHaveLength(0);
+      expect(result.activeBatches).toHaveLength(1);
+      expect(result.activeBatches[0].amount).toBe(7);
+      expect(result.activeBatches[0].expiresAt.toISOString()).toBe(futureDate);
+    });
+
+    it('lists an expired bonus batch in the message with its amount', async () => {
+      const pastDate = new Date(Date.now() - 3600000 * 24 * 2).toISOString();
+      const mockTxs = [
+        { type: 'bonus', amount: 2, expires_at: pastDate, created_at: '2026-05-01T00:00:00Z' },
+      ];
+
+      const mockOrder = vi.fn().mockResolvedValue({ data: mockTxs, error: null });
+      vi.mocked(supabaseAdmin.from).mockReturnValue({
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ order: mockOrder }) })
+      } as any);
+
+      const result: any = await runCheckCreditExpiry('user-123');
+
+      expect(result.expiredBonusBatches[0].amount).toBe(2);
+      expect(result.bonusCredits).toBe(0);
+      expect(result.message).toContain('2 créditos expirados');
+    });
   });
 
   describe('list_past_interviews tool', () => {
