@@ -346,11 +346,13 @@ describe('Referral & Rewards Router Integration Tests', () => {
       expect(body.success).toBe(true);
       expect(body.reward).toBe(1);
       expect(body.newBalance).toBe(10);
-      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('add_credits', {
-        user_uuid: 'test-user-uuid',
-        amount: 1,
-        description: 'Recompensa: Concluiu a tarefa "Primeira Entrevista Simulada"'
+      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('claim_task_reward', {
+        p_user_id: 'test-user-uuid',
+        p_task_key: 'first_interview',
+        p_amount: 1,
+        p_description: 'Recompensa: Concluiu a tarefa "Primeira Entrevista Simulada"'
       });
+      expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('add_credits', expect.anything());
     });
 
     it('returns 400 validation error if taskKey is invalid', async () => {
