@@ -8,7 +8,6 @@ import {
     CreditCard,
     BarChart3,
     Users,
-    Award,
     Coins,
     Gift
 } from 'lucide-react'
@@ -282,7 +281,6 @@ export default function Dashboard() {
                                 const IconComponent = {
                                     analysis: FileText,
                                     simulation: Users,
-                                    resume: Award,
                                     application: BarChart3
                                 }[activity.type];
 
