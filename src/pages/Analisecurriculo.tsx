@@ -175,13 +175,11 @@ export default function AnalyseCurriculoPage() {
     }
   }
 
-  if (loading) {
-    return <AnalysisLoading isVisible={loading} />
-  }
-
+  // The form stays mounted (only hidden) while loading, so an error does not wipe what was typed.
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <AnalysisLoading isVisible={loading} />
+      <div hidden={loading} className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         {error && (
           <Alert className="mb-6 border-red-200 bg-red-50">
             <AlertTriangle className="h-4 w-4 text-red-600" />

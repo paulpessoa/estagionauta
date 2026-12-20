@@ -16,45 +16,6 @@ const analyzeSchema = z.object({
   mentorshipQuestions: z.string().optional(),
 });
 
-// Helper: fallback analysis generator
-function generateFallbackAnalysis(resumeText: string, currentSituation?: string) {
-  const wordCount = resumeText.split(/\s+/).length;
-  const hasExperience = /(experiência|trabalho|estágio|atuei|cargo)/i.test(resumeText);
-  const hasEducation = /(curso|graduação|universidade|faculdade|ensino)/i.test(resumeText);
-  const hasSkills = /(habilidades|competências|conhecimento|tecnologia)/i.test(resumeText);
-
-  let scoreGeral = 50;
-  if (wordCount > 200) scoreGeral += 10;
-  if (hasExperience) scoreGeral += 15;
-  if (hasEducation) scoreGeral += 10;
-  if (hasSkills) scoreGeral += 15;
-
-  let adequacaoMercado = Math.max(0, Math.min(100, scoreGeral + Math.floor(Math.random() * 20) - 10));
-  let potencialCrescimento = Math.max(0, Math.min(100, scoreGeral + Math.floor(Math.random() * 20) - 10));
-
-  return {
-    pontosFortes: [
-      'Currículo estruturado e organizado',
-      'Informações profissionais apresentadas de forma clara',
-      'Formação acadêmica relevante descrita',
-    ],
-    areasMelhoria: [
-      'Considerar adicionar mais detalhes sobre realizações e conquistas',
-      'Incluir métricas e resultados quantitativos nas experiências',
-      'Destacar mais soft skills e competências interpessoais',
-    ],
-    recomendacoes: [
-      'Quantifique os seus resultados profissionais (ex: aumento de performance, metas batidas)',
-      'Inclua palavras-chave específicas da sua área de atuação',
-      'Revise a formatação para destacar as sessões principais',
-    ],
-    scoreGeral,
-    adequacaoMercado,
-    potencialCrescimento,
-    resumo: 'Análise realizada em modo de contingência. Recomenda-se revisão e aprimoramento contínuo das seções apresentadas.',
-  };
-}
-
 // POST /api/analysis/analyze - Analyze resume using AI
 app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c) => {
   const user = c.get('user');
@@ -89,9 +50,8 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
       );
     }
 
-    // 2. Request analysis from OpenAI or use fallback
+    // 2. Request the analysis. A failed call ends here: no charge and nothing saved.
     let analysisResult: AnalysisOutput;
-    let usedFallback = false;
 
     try {
       analysisResult = await analyzeResumeAI({
@@ -101,15 +61,16 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
         mentorshipQuestions,
       }, hasGeminiKey ? { apiKey: keys.geminiKey, provider: 'gemini' } : undefined);
     } catch (aiErr) {
-      console.error('OpenAI call failed, using fallback generator:', aiErr);
-      analysisResult = generateFallbackAnalysis(resumeText, currentSituation);
-      usedFallback = true;
+      console.error('Resume analysis AI call failed:', aiErr);
+      return c.json(
+        { error: 'Não conseguimos analisar seu currículo agora. Nenhum crédito foi cobrado. Tente de novo em alguns minutos.' },
+        503
+      );
     }
 
-    // 3. Charge only when the AI actually answered: the fallback is a heuristic
-    // produced because the AI call failed, so it must not cost credits.
+    // 3. Charge only now that the analysis exists
     let creditsUsed = 0;
-    if (!hasGeminiKey && !usedFallback) {
+    if (!hasGeminiKey) {
       const charged = await chargeCreditsAfterSuccess(user.id, 3, 'Análise de currículo com IA');
       if (!charged) {
         return c.json({ error: 'Créditos insuficientes', requiredCredits: 3 }, 402);
@@ -133,7 +94,7 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
         university,
         analysis_data: analysisResult,
         status: 'completed',
-        used_fallback: usedFallback,
+        used_fallback: false,
         credits_used: creditsUsed,
       })
       .select('id')
@@ -147,7 +108,7 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
       success: true,
       analysisId: insertData?.id,
       analysis: analysisResult,
-      usedFallback,
+      usedFallback: false,
       creditsUsed,
       remainingCredits: profile.credits - creditsUsed,
     });

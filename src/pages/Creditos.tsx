@@ -33,12 +33,12 @@ const packages = [
     id: 'gratuito',
     name: 'Gratuito',
     icon: Star,
-    credits: 10,
+    credits: 5,
     price: 0,
     originalPrice: 0,
     popular: false,
     color: 'border-slate-200 dark:border-slate-800',
-    description: '10 créditos mensais gratuitos automáticos'
+    description: '5 créditos grátis, uma única vez, no cadastro'
   },
   {
     id: 'cosmonauta',
@@ -49,7 +49,7 @@ const packages = [
     originalPrice: 9.90,
     popular: true,
     color: 'border-violet-500 ring-2 ring-violet-500/20',
-    description: '30 créditos avulsos (+ 10 gratuitos mensais)'
+    description: '30 créditos avulsos'
   },
   {
     id: 'astronauta',
@@ -60,7 +60,7 @@ const packages = [
     originalPrice: 24.90,
     popular: false,
     color: 'border-purple-500',
-    description: '90 créditos avulsos (+ 10 gratuitos mensais)'
+    description: '90 créditos avulsos'
   }
 ]
 
@@ -216,7 +216,7 @@ export default function Creditos() {
                               className="w-full bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed"
                               disabled
                             >
-                              Já Ativo
+                              Recebido no cadastro
                             </Button>
                           ) : (
                             <Button
@@ -245,9 +245,8 @@ export default function Creditos() {
                     <span className="font-bold block mb-1">Como os créditos são consumidos?</span>
                     <ul className="list-disc pl-4 text-muted-foreground space-y-1">
                       <li><strong>Análise de Currículo com IA:</strong> 3 créditos</li>
-                      <li><strong>Simulador de Entrevistas com IA:</strong> 2 créditos</li>
-                      <li><strong>Gerador de Currículos com IA:</strong> 1 crédito</li>
-                      <li><strong>Acompanhamento de Candidaturas:</strong> Gratuito (limites conforme o nível do plano)</li>
+                      <li><strong>Simulador de Entrevistas com IA:</strong> 1 crédito</li>
+                      <li><strong>Acompanhamento de Candidaturas:</strong> Gratuito</li>
                     </ul>
                   </div>
                 </div>
@@ -257,8 +256,8 @@ export default function Creditos() {
                   <div>
                     <span className="font-bold block mb-1 text-yellow-800 dark:text-yellow-500">Validade dos Créditos</span>
                     <ul className="list-disc pl-4 text-yellow-700 dark:text-yellow-400/90 space-y-1">
-                      <li><strong>Créditos Gratuitos:</strong> Não acumulam. Expiram e são renovados no dia 1º de cada mês.</li>
-                      <li><strong>Créditos Avulsos (Pagos):</strong> Têm validade de 2 meses a partir da data da compra.</li>
+                      <li><strong>Créditos do cadastro:</strong> 5 créditos, uma única vez. Não expiram e não são renovados.</li>
+                      <li><strong>Créditos comprados ou de cupom:</strong> Valem por 2 meses a partir da data em que entram na conta.</li>
                       <li>O sistema sempre consome primeiro os créditos mais antigos (gratuitos ou pagos).</li>
                     </ul>
                   </div>

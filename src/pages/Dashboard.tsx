@@ -126,28 +126,6 @@ export default function Dashboard() {
         enabled: !!user?.id
     })
 
-    const { data: recentResumes = [] } = useQuery({
-        queryKey: ['recent-resumes', user?.id],
-        queryFn: async () => {
-            if (!user?.id) return []
-            const { data } = await supabase
-                .from('generated_resumes')
-                .select('id, title, created_at')
-                .eq('user_id', user.id)
-                .order('created_at', { ascending: false })
-                .limit(5)
-            return (data || []).map(item => ({
-                id: item.id,
-                type: 'resume' as const,
-                title: `Currículo Gerado: ${item.title}`,
-                date: new Date(item.created_at),
-                status: 'completed',
-                href: '/gerador-curriculos'
-            }))
-        },
-        enabled: !!user?.id
-    })
-
     const { data: recentApplications = [] } = useQuery({
         queryKey: ['recent-applications', user?.id],
         queryFn: async () => {
@@ -173,7 +151,6 @@ export default function Dashboard() {
     const recentActivities = [
         ...recentAnalyses,
         ...recentSimulations,
-        // ...recentResumes,
         ...recentApplications
     ].sort((a, b) => b.date.getTime() - a.date.getTime())
      .slice(0, 5)

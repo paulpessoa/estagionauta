@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge'
-import { Check, Star, Zap, Crown, Sparkles, Bot, Chrome, Loader2 } from 'lucide-react'
+import { Star, Zap, Crown, Sparkles, Loader2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useCredits } from '../hooks/useCredits'
 import { useToast } from '../hooks/use-toast'
@@ -15,11 +15,11 @@ const plans = [
     id: 'gratuito',
     name: 'Gratuito',
     icon: Star,
-    credits: 10,
+    credits: 5,
     price: 0,
     originalPrice: 0,
     popular: false,
-    description: '10 créditos mensais gratuitos automáticos no cadastro'
+    description: '5 créditos grátis, uma única vez, no cadastro'
   },
   {
     id: 'cosmonauta',
@@ -29,7 +29,7 @@ const plans = [
     price: 5.97,
     originalPrice: 9.90,
     popular: true,
-    description: '30 créditos avulsos (+ 10 gratuitos que você já recebe todo mês)'
+    description: '30 créditos avulsos'
   },
   {
     id: 'astronauta',
@@ -39,7 +39,7 @@ const plans = [
     price: 14.97,
     originalPrice: 24.90,
     popular: false,
-    description: '90 créditos avulsos (+ 10 gratuitos que você já recebe todo mês)'
+    description: '90 créditos avulsos'
   }
 ]
 
@@ -117,7 +117,7 @@ export default function Precos() {
         <div>
           <div className="text-center mb-8">
             <p className="text-sm text-muted-foreground">
-              Cada análise de currículo custa 3 créditos • Seus créditos são válidos por 2 meses
+              Cada análise de currículo custa 3 créditos • Créditos comprados valem por 2 meses
             </p>
           </div>
           
@@ -178,7 +178,7 @@ export default function Precos() {
                       className="w-full bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed"
                       disabled
                     >
-                      Já Ativo no Cadastro
+                      Recebido no cadastro
                     </Button>
                   ) : (
                     <Button 
@@ -218,75 +218,16 @@ export default function Precos() {
             Cada ferramenta consome uma quantidade de créditos. Use como quiser, sem planos fixos.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border text-center shadow-sm">
               <div className="text-3xl font-extrabold text-blue-600 mb-2">3 créditos</div>
               <p className="font-semibold text-sm">Análise de Currículo</p>
               <p className="text-xs text-muted-foreground mt-1">Revisão completa com IA</p>
             </div>
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border text-center shadow-sm">
-              <div className="text-3xl font-extrabold text-purple-600 mb-2">2 créditos</div>
+              <div className="text-3xl font-extrabold text-purple-600 mb-2">1 crédito</div>
               <p className="font-semibold text-sm">Simulador de Entrevista</p>
-              <p className="text-xs text-muted-foreground mt-1">5 rodadas de perguntas com IA</p>
-            </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border text-center shadow-sm">
-              <div className="text-3xl font-extrabold text-green-600 mb-2">1 crédito</div>
-              <p className="font-semibold text-sm">Gerador de Currículo</p>
-              <p className="text-xs text-muted-foreground mt-1">Geração automática de PDF</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Em Breve: Extensão e Assistente IA */}
-        <div className="mt-20 max-w-5xl mx-auto border-t pt-16">
-          <h2 className="text-3xl font-bold text-center mb-10 text-gray-900 dark:text-white">
-            Em Breve na Plataforma
-          </h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Extensão do Chrome */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 p-8 rounded-3xl border border-blue-100 dark:border-gray-800">
-              <div className="inline-flex items-center gap-2 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
-                <Chrome className="h-3.5 w-3.5" /> Extensão do Chrome
-              </div>
-              <h3 className="text-xl font-extrabold mb-3 leading-tight">
-                Capture vagas e salve na hora
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
-                Capture dados do LinkedIn ou Gupy. Use o **modo gratuito** (salvando localmente com sua própria API Key de IA ou integrando ao Google Sheets) ou o **modo premium** sincronizado em nuvem no Estagionauta.
-              </p>
-              <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-green-500" />
-                  Grátis: LocalStorage + Google Sheets (Sua API Key)
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-green-500" />
-                  Premium: Sincronização em nuvem e IA integrada
-                </li>
-              </ul>
-            </div>
-
-            {/* Assistente do Estagiário */}
-            <div className="bg-gradient-to-br from-purple-50 to-fuchsia-50 dark:from-gray-900 dark:to-gray-800 p-8 rounded-3xl border border-purple-100 dark:border-gray-800">
-              <div className="inline-flex items-center gap-2 bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
-                <Bot className="h-3.5 w-3.5" /> Assistente do Estagiário
-              </div>
-              <h3 className="text-xl font-extrabold mb-3 leading-tight">
-                Seu assistente pessoal com IA
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
-                Um chat inteligente que tira dúvidas sobre processos seletivos, te ajuda a montar estratégias e revisa suas respostas.
-              </p>
-              <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-green-500" />
-                  Disponível em planos futuros
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-green-500" />
-                  Integrado à extensão e à plataforma
-                </li>
-              </ul>
+              <p className="text-xs text-muted-foreground mt-1">Perguntas e feedback com IA</p>
             </div>
           </div>
         </div>
@@ -303,7 +244,7 @@ export default function Precos() {
                 Como funcionam os créditos?
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Cada análise de currículo consome 3 créditos. Simulações consomem 2 créditos e geração consome 1 crédito. Os créditos são válidos por 2 meses após a compra.
+                Cada análise de currículo consome 3 créditos. cada simulação de entrevista consome 1 crédito. Créditos comprados valem por 2 meses.
               </p>
             </div>
             
@@ -312,7 +253,7 @@ export default function Precos() {
                 Qual plano escolher?
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Cosmonauta para testar, Astronauta para uso regular, Comandante para uso intensivo. Todos os planos oferecem a mesma qualidade de análise.
+                Cosmonauta para testar, Astronauta para uso regular. Todos os planos oferecem a mesma qualidade de análise.
               </p>
             </div>
             
@@ -321,7 +262,7 @@ export default function Precos() {
                 Os créditos expiram?
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Sim! Para garantir a sustentabilidade dos serviços, os seus créditos são válidos por 2 meses após a data da compra.
+                Os créditos comprados ou de cupom valem por 2 meses. Os 5 créditos do cadastro não expiram.
               </p>
             </div>
             

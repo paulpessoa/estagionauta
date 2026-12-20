@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/card"
 import {
   ArrowRight,
-  Users,
   Brain,
   MapPin,
   Calculator,
@@ -19,7 +18,6 @@ import {
   BotMessageSquare,
   BotIcon,
   FileScan,
-  Youtube,
   ScanText,
 } from "lucide-react"
 import { AuthRequiredModal } from "@/components/AuthRequiredModal"
@@ -98,20 +96,6 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="flex justify-center items-center space-x-8 pt-8 text-blue-200">
-            <div className="text-center">
-              <div className="text-2xl font-bold">+ 472</div>
-              <div className="text-sm">Estudantes Conectados</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">+ 43</div>
-              <div className="text-sm">Agências Cadastradas</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">+ 675</div>
-              <div className="text-sm">Currículos Analisados</div>
-            </div>
-          </div>
         </div>
 
         {/* Floating elements */}
@@ -123,25 +107,6 @@ export default function HomePage() {
           style={{ animationDelay: "2s" }}
         >
           <div className="w-16 h-16 bg-yellow-300/20 rounded-full"></div>
-        </div>
-      </section>
-
-      {/* Como Funciona Section */}
-      <section id="como-funciona" className="py-20 px-4 bg-white dark:bg-gray-800">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white">
-              Como o Estagionauta Funciona?
-            </h2>
-            <p className="text-xl text-slate-800 dark:text-slate-200 max-w-2xl mx-auto">
-              Veja no vídeo abaixo como nossa plataforma vai impulsionar a sua carreira em poucos passos.
-            </p>
-          </div>
-          <div className="mx-auto max-w-4xl rounded-2xl overflow-hidden shadow-2xl aspect-video bg-slate-100 dark:bg-slate-900 flex flex-col items-center justify-center border-4 border-slate-200 dark:border-slate-700 relative group cursor-pointer">
-            <Youtube className="w-24 h-24 text-red-600 transition-transform group-hover:scale-110 z-10 drop-shadow-md" />
-            <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
-            <p className="mt-4 font-semibold text-slate-600 dark:text-slate-400 z-10">Vídeo de Apresentação (Em Breve)</p>
-          </div>
         </div>
       </section>
 
@@ -218,7 +183,7 @@ export default function HomePage() {
                 <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Avaliações de outros estudantes
+                    Contato e site de cada agência
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
@@ -305,7 +270,7 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Gravação e análise da entrevista
+                    Resposta por texto ou voz
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
@@ -349,7 +314,7 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Lembretes automáticos para entrevistas
+                    Anotação de lembretes por candidatura
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
@@ -379,7 +344,7 @@ export default function HomePage() {
                   Rover - Assistente de IA
                 </CardTitle>
                 <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Tire dúvidas sobre a Lei do Estágio, simule entrevistas e configure lembretes por chat.
+                  Tire dúvidas sobre a Lei do Estágio e simule entrevistas pelo chat.
                 </CardDescription>
               </CardHeader>
               <CardContent className="relative">
@@ -390,7 +355,7 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Lembretes e navegação integrada
+                    Navegação integrada
                   </li>
                   <li className="flex items-center">
                     <Star className="h-4 w-4 text-yellow-400 mr-2" />
@@ -424,17 +389,17 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 gap-8">
             <div className="text-center space-y-4">
               <div className="h-16 w-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto">
                 <BotIcon className="h-8 w-8 text-purple-600" />
               </div>
               <h3 className="text-xl font-semibold text-white">
-                IA Especializada
+                IA para o seu currículo
               </h3>
               <p className="text-slate-200 dark:text-slate-100">
-                Tecnologia avançada treinada especificamente para análise de
-                currículos e orientação de carreira estudantil.
+                Análise de currículo e treino de entrevista com inteligência
+                artificial, pensados para quem busca estágio.
               </p>
             </div>
 
@@ -448,19 +413,6 @@ export default function HomePage() {
               <p className="text-slate-200 dark:text-slate-100">
                 Ferramentas inovadoras que combinam IA, análise de dados e
                 experiência do usuário para resultados precisos.
-              </p>
-            </div>
-
-            <div className="text-center space-y-4">
-              <div className="h-16 w-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto">
-                <Users className="h-8 w-8 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-white">
-                Comunidade Ativa
-              </h3>
-              <p className="text-slate-200 dark:text-slate-100">
-                Conecte-se com outros universitários, compartilhe experiências e
-                descubra oportunidades através da nossa rede.
               </p>
             </div>
           </div>

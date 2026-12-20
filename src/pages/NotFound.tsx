@@ -86,15 +86,17 @@ export default function NotFound() {
                 </Button>
 
                 <Button variant="outline" asChild className="h-auto p-4">
-                  <Link
-                    to="/mentores"
+                  <a
+                    href="https://menvo.com.br"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex flex-col items-center space-y-2"
                   >
                     <div className="h-8 w-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
                       <Users className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                     </div>
                     <span className="font-medium">Encontrar Mentores</span>
-                  </Link>
+                  </a>
                 </Button>
               </div>
             </CardContent>

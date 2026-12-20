@@ -282,7 +282,7 @@ export default function AgenciasPage() {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>Mapa de Agências de Estágio | Estagionauta</title>
-        <meta name="description" content="Explore o mapa completo de agências de integração de estágio no Brasil. Encontre agências por cidade, estado e veja avaliações reais de outros estudantes." />
+        <meta name="description" content="Explore o mapa completo de agências de integração de estágio no Brasil. Encontre agências por cidade e estado." />
         <link rel="canonical" href="https://www.estagionauta.com.br/agencias" />
       </Helmet>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
