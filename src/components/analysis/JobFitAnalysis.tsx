@@ -19,7 +19,6 @@ interface JobFitAnalysisProps {
   strengths: string[]
   weaknesses: string[]
   recommendations: string[]
-  onGenerateCoverLetter: () => void
 }
 
 export function JobFitAnalysis({
@@ -28,8 +27,7 @@ export function JobFitAnalysis({
   fitScore,
   strengths,
   weaknesses,
-  recommendations,
-  onGenerateCoverLetter
+  recommendations
 }: JobFitAnalysisProps) {
   const getFitColor = (score: number) => {
     if (score >= 80) return 'text-green-600'
@@ -154,13 +152,6 @@ export function JobFitAnalysis({
 
         {/* Actions */}
         <div className="flex gap-2 pt-4 border-t">
-          <Button 
-            onClick={onGenerateCoverLetter}
-            className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-          >
-            <FileText className="mr-2 h-4 w-4" />
-            Gerar Carta de Apresentação
-          </Button>
           <Button variant="outline" className="flex-1">
             <ExternalLink className="mr-2 h-4 w-4" />
             Ver Vaga Original

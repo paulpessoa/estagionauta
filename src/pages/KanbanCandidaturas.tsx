@@ -22,7 +22,6 @@ import {
   Filter, 
   BarChart3, 
   Plus, 
-  Upload, 
   Eye, 
   Edit, 
   Trash2, 
@@ -37,7 +36,6 @@ import {
   Target,
   FileText,
   Image as ImageIcon,
-  Camera,
   Search,
   MoreVertical,
   ChevronDown,
@@ -68,11 +66,9 @@ const statusConfig = {
 export default function KanbanCandidaturas() {
   const [applications, setApplications] = useState<JobApplication[]>([])
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
-  const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false)
   const [isAddReminderModalOpen, setIsAddReminderModalOpen] = useState(false)
   const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null)
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null)
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [filterPosition, setFilterPosition] = useState<string>('all')
   const [sortBy, setSortBy] = useState<string>('appliedDateDesc')
@@ -115,30 +111,6 @@ export default function KanbanCandidaturas() {
     loadApplications()
   }, [])
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      setSelectedFile(file)
-      // Simulate AI processing and form auto-fill
-      setTimeout(() => {
-        setFormData({
-          company: 'Nova Empresa',
-          position: 'Desenvolvedor Full Stack',
-          description: 'Vaga identificada através da imagem',
-          salary: 'R$ 3.000',
-          location: 'São Paulo, SP',
-          contactPerson: '',
-          contactEmail: '',
-          contactPhone: '',
-          website: '',
-          notes: 'Vaga identificada automaticamente via IA',
-          tags: 'Full Stack, React, Node.js'
-        })
-        toast.success('Informações extraídas da imagem com sucesso!')
-      }, 2000)
-    }
-  }
-
   const handleAddApplication = async () => {
     if (!formData.company || !formData.position) {
       toast.error('Empresa e Cargo são obrigatórios')
@@ -160,8 +132,7 @@ export default function KanbanCandidaturas() {
         website: formData.website || null,
         progress: 0,
         notes: formData.notes,
-        tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag),
-        imageUrl: selectedFile ? URL.createObjectURL(selectedFile) : null
+        tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag)
       }
 
       if (editingApplication) {
@@ -177,8 +148,6 @@ export default function KanbanCandidaturas() {
       }
 
       setIsAddModalOpen(false)
-      setIsImageUploadModalOpen(false)
-      setSelectedFile(null)
       setEditingApplication(null)
       setFormData({
         company: '',
@@ -455,56 +424,11 @@ export default function KanbanCandidaturas() {
                     <DialogDescription>
                       {editingApplication 
                         ? 'Atualize as informações da vaga selecionada' 
-                        : 'Preencha as informações da vaga ou use IA para extrair da imagem'}
+                        : 'Preencha as informações da vaga'}
                     </DialogDescription>
                   </DialogHeader>
                   
                   <div className="space-y-6">
-                    {/* Image Upload Section */}
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                      <Dialog open={isImageUploadModalOpen} onOpenChange={setIsImageUploadModalOpen}>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" className="mb-4">
-                            <Camera className="h-4 w-4 mr-2" />
-                            Extrair da Imagem com IA
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Upload de Imagem</DialogTitle>
-                            <DialogDescription>
-                              Faça upload de uma imagem da vaga para extrair informações automaticamente
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="space-y-4">
-                            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                              <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                              <Label htmlFor="image-upload" className="cursor-pointer">
-                                <Input
-                                  id="image-upload"
-                                  type="file"
-                                  accept="image/*"
-                                  onChange={handleFileUpload}
-                                  className="hidden"
-                                />
-                                <span className="text-blue-600 hover:text-blue-700">
-                                  Clique para selecionar uma imagem
-                                </span>
-                              </Label>
-                            </div>
-                            {selectedFile && (
-                              <div className="text-sm text-gray-600">
-                                Arquivo selecionado: {selectedFile.name}
-                              </div>
-                            )}
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                      <p className="text-sm text-gray-500">
-                        Ou preencha manualmente as informações abaixo
-                      </p>
-                    </div>
-
                     {/* Form Fields */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>

@@ -75,8 +75,8 @@ export default function TermosDeUso() {
                 Algumas operações dentro da plataforma (como revisões de currículo e simulações de entrevistas) exigem o consumo de créditos.
               </p>
               <ul className="list-disc list-inside space-y-2 text-sm">
-                <li>Todos os créditos da plataforma, sejam adquiridos por meio de recarga avulsa ou recebidos via assinatura, possuem validade de 30 dias (1 mês) a partir da data de faturamento/aquisição. Créditos não utilizados expiram automaticamente ao fim deste período.</li>
-                <li>As assinaturas anuais creditam um montante fixo de créditos mensalmente a cada ciclo de faturamento.</li>
+                <li>Créditos adquiridos por recarga avulsa ou por cupom possuem validade de 2 meses a partir da data em que entram na conta. Créditos não utilizados expiram automaticamente ao fim deste período.</li>
+                <li>Os 5 créditos concedidos no cadastro são dados uma única vez, não expiram e não são renovados.</li>
                 <li>Os pagamentos são processados de forma segura por meio do Stripe.</li>
                 <li><strong>Reembolso:</strong> Por se tratar de um serviço digital de consumo imediato (uma vez gerada a análise com IA), não realizamos reembolsos de créditos já consumidos. Reembolsos de pacotes de créditos não utilizados podem ser solicitados em até 7 (sete) dias após a compra, conforme o Código de Defesa do Consumidor brasileiro.</li>
               </ul>
