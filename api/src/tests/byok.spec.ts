@@ -238,4 +238,120 @@ describe('BYOK Encryption & Integration Tests', () => {
       expect(vi.mocked(supabaseAdmin.rpc)).not.toHaveBeenCalledWith('consume_credits', expect.any(Object));
     });
   });
+
+  describe('Integration with Simulator - Post-Save Credit Charging', () => {
+    function mockSimulatorTables(options?: { insertError?: { message: string } | null }) {
+      const mockDeleteEqUser = vi.fn().mockResolvedValue({ error: null });
+      const mockDeleteEqId = vi.fn().mockReturnValue({ eq: mockDeleteEqUser });
+      const mockDelete = vi.fn().mockReturnValue({ eq: mockDeleteEqId });
+
+      vi.mocked(supabaseAdmin.from).mockImplementation((tableName) => {
+        if (tableName === 'user_profiles') {
+          return {
+            select: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                single: vi.fn().mockResolvedValue({
+                  data: {
+                    credits: 5,
+                    full_name: 'Jane Doe',
+                    encrypted_gemini_key: null,
+                    gemini_key_iv: null,
+                    gemini_key_tag: null,
+                    encrypted_openai_key: null,
+                    openai_key_iv: null,
+                    openai_key_tag: null,
+                  },
+                  error: null
+                })
+              })
+            })
+          } as any;
+        }
+        if (tableName === 'interview_simulations') {
+          return {
+            insert: vi.fn().mockReturnValue({
+              select: vi.fn().mockReturnValue({
+                single: vi.fn().mockResolvedValue(
+                  options?.insertError
+                    ? { data: null, error: options.insertError }
+                    : { data: { id: 'new-simulation-id', messages: [] }, error: null }
+                )
+              })
+            }),
+            delete: mockDelete,
+          } as any;
+        }
+        return {} as any;
+      });
+
+      return { mockDelete, mockDeleteEqId, mockDeleteEqUser };
+    }
+
+    it('returns 500 and does not charge credits when saving the simulation fails', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
+      mockSimulatorTables({ insertError: { message: 'db insert failed' } });
+
+      const res = await app.request('/api/simulator/start', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer valid-test-token',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          job_title: 'Full Stack Developer',
+          interviewer_type: 'tech',
+        })
+      });
+
+      expect(res.status).toBe(500);
+      expect(vi.mocked(supabaseAdmin.rpc)).not.toHaveBeenCalledWith('consume_credits', expect.any(Object));
+    });
+
+    it('returns 402 and discards the simulation when charging credits returns false', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: false, error: null } as any);
+      const { mockDelete, mockDeleteEqId, mockDeleteEqUser } = mockSimulatorTables();
+
+      const res = await app.request('/api/simulator/start', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer valid-test-token',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          job_title: 'Full Stack Developer',
+          interviewer_type: 'tech',
+        })
+      });
+
+      expect(res.status).toBe(402);
+      expect(mockDelete).toHaveBeenCalled();
+      expect(mockDeleteEqId).toHaveBeenCalledWith('id', 'new-simulation-id');
+      expect(mockDeleteEqUser).toHaveBeenCalledWith('user_id', 'test-user-uuid');
+    });
+
+    it('returns 200 and consumes 1 credit once when charging succeeds', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
+      mockSimulatorTables();
+
+      const res = await app.request('/api/simulator/start', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer valid-test-token',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          job_title: 'Full Stack Developer',
+          interviewer_type: 'tech',
+        })
+      });
+
+      expect(res.status).toBe(200);
+      expect(vi.mocked(supabaseAdmin.rpc)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(supabaseAdmin.rpc)).toHaveBeenCalledWith('consume_credits', {
+        user_uuid: 'test-user-uuid',
+        amount: 1,
+        description: 'Simulação de entrevista',
+      });
+    });
+  });
 });

@@ -70,11 +70,6 @@ export async function runStartInterview(userId: string, args: {
       companyName || null
     );
 
-    // 3. Cobrar 1 crédito só depois que a IA respondeu
-    if (!(await chargeCreditsAfterSuccess(userId, 1, `Simulação de entrevista: ${jobTitle}`))) {
-      return insufficientCredits;
-    }
-
     const initialMessages: SimulatorMessage[] = [
       {
         role: 'interviewer',
@@ -83,7 +78,7 @@ export async function runStartInterview(userId: string, args: {
       },
     ];
 
-    // 4. Salvar a nova simulação no banco
+    // 3. Salvar a simulação ANTES de cobrar: se salvar falhar, o usuário não paga por algo que não foi criado
     const { data: simulation, error: saveError } = await supabaseAdmin
       .from('interview_simulations')
       .insert({
@@ -102,6 +97,19 @@ export async function runStartInterview(userId: string, args: {
     if (saveError || !simulation) {
       console.error('Error saving interview simulation in tool:', saveError);
       return { error: 'Ocorreu um erro ao salvar a simulação de entrevista no banco de dados.' };
+    }
+
+    // 4. Cobrar 1 crédito só agora. Se o saldo acabou (ex.: pedido paralelo), descarta a simulação criada
+    if (!(await chargeCreditsAfterSuccess(userId, 1, `Simulação de entrevista: ${jobTitle}`))) {
+      const { error: discardError } = await supabaseAdmin
+        .from('interview_simulations')
+        .delete()
+        .eq('id', simulation.id)
+        .eq('user_id', userId);
+      if (discardError) {
+        console.error('CRITICAL: simulation created without charge and could not be discarded:', simulation.id, discardError);
+      }
+      return insufficientCredits;
     }
 
     const simulatorUrl = `${env.CLIENT_URL}/simulador-entrevistas?id=${simulation.id}`;

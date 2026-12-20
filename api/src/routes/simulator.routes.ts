@@ -113,14 +113,6 @@ app.post('/start', authMiddleware, zValidator('json', startSimulationSchema), as
       aiOptions
     );
 
-    // 3. Charge 1 credit only now that the interview actually started
-    if (!hasCustomKey) {
-      const charged = await chargeCreditsAfterSuccess(user.id, 1, 'Simulação de entrevista');
-      if (!charged) {
-        return c.json({ error: 'Créditos insuficientes para iniciar a simulação' }, 402);
-      }
-    }
-
     const initialMessages: SimulatorMessage[] = [
       {
         role: 'interviewer',
@@ -129,7 +121,8 @@ app.post('/start', authMiddleware, zValidator('json', startSimulationSchema), as
       },
     ];
 
-    // 3. Save simulation in the DB
+    // 3. Save the simulation BEFORE charging: if saving fails (e.g. an unknown agency_id),
+    // the user is never charged for an interview that was not created.
     const { data: simulationData, error: saveError } = await supabaseAdmin
       .from('interview_simulations')
       .insert({
@@ -149,6 +142,23 @@ app.post('/start', authMiddleware, zValidator('json', startSimulationSchema), as
     if (saveError || !simulationData) {
       console.error('Error creating simulation in DB:', saveError);
       return c.json({ error: 'Erro ao registrar simulação de entrevista no banco de dados' }, 500);
+    }
+
+    // 4. Charge 1 credit only now that the interview exists. If the balance is gone
+    // (e.g. a parallel request spent it), discard the row so nothing is delivered for free.
+    if (!hasCustomKey) {
+      const charged = await chargeCreditsAfterSuccess(user.id, 1, 'Simulação de entrevista');
+      if (!charged) {
+        const { error: discardError } = await supabaseAdmin
+          .from('interview_simulations')
+          .delete()
+          .eq('id', simulationData.id)
+          .eq('user_id', user.id);
+        if (discardError) {
+          console.error('CRITICAL: simulation created without charge and could not be discarded:', simulationData.id, discardError);
+        }
+        return c.json({ error: 'Créditos insuficientes para iniciar a simulação' }, 402);
+      }
     }
 
     return c.json({ simulation: simulationData });
