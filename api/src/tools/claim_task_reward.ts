@@ -92,40 +92,26 @@ export async function runClaimTaskReward(userId: string, args: { taskKey: string
       };
     }
 
-    // 3. Marcar como resgatada no banco (usando upsert para garantir registro)
-    const { error: upsertErr } = await supabaseAdmin
-      .from('user_tasks')
-      .upsert({
-        user_id: userId,
-        task_key: taskKey,
-        completed: true,
-        claimed: true,
-        completed_at: dbTask?.completed ? undefined : new Date().toISOString(),
-        claimed_at: new Date().toISOString()
-      }, { onConflict: 'user_id,task_key' });
-
-    if (upsertErr) {
-      console.error('Error claiming reward in DB:', upsertErr);
-      return { error: 'Ocorreu um erro ao salvar o resgate da recompensa no banco.' };
-    }
-
-    // 4. Adicionar créditos via RPC
-    const { error: creditsErr } = await supabaseAdmin.rpc('add_credits', {
-      user_uuid: userId,
-      amount: task.reward,
-      description: `Recompensa: Concluiu a tarefa "${task.name}"`
+    // 3. Resgatar e creditar numa única transação no banco. A RPC só devolve true
+    // para a chamada que de fato marcou a tarefa como resgatada, então pedidos em
+    // paralelo não pagam duas vezes e uma falha desfaz tudo (nada fica "resgatado" sem crédito).
+    const { data: claimed, error: claimErr } = await supabaseAdmin.rpc('claim_task_reward', {
+      p_user_id: userId,
+      p_task_key: taskKey,
+      p_amount: task.reward,
+      p_description: `Recompensa: Concluiu a tarefa "${task.name}"`
     });
 
-    if (creditsErr) {
-      console.error('Error adding reward credits via RPC:', creditsErr);
-      // Reverter o claimed do banco
-      await supabaseAdmin
-        .from('user_tasks')
-        .update({ claimed: false, claimed_at: null })
-        .eq('user_id', userId)
-        .eq('task_key', taskKey);
-
+    if (claimErr) {
+      console.error('Error claiming reward via RPC:', claimErr);
       return { error: 'Ocorreu um erro ao creditar sua recompensa. Tente novamente mais tarde.' };
+    }
+
+    if (!claimed) {
+      return {
+        success: false,
+        message: `Você já resgatou a recompensa da tarefa "${task.name}" anteriormente.`
+      };
     }
 
     // Obter saldo final

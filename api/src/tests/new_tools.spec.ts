@@ -563,11 +563,62 @@ describe('Sprint 1 Rover Tools Tests', () => {
       expect(result.success).toBe(true);
       expect(result.reward).toBe(2);
       expect(result.newBalance).toBe(10);
-      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('add_credits', {
-        user_uuid: 'user-123',
-        amount: 2,
-        description: 'Recompensa: Concluiu a tarefa "Completar Perfil"'
+      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('claim_task_reward', {
+        p_user_id: 'user-123',
+        p_task_key: 'complete_profile',
+        p_amount: 2,
+        p_description: 'Recompensa: Concluiu a tarefa "Completar Perfil"'
       });
+    });
+
+    it('does not credit again when the database says the task was already claimed', async () => {
+      vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
+        if (tableName === 'user_tasks') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: () => Promise.resolve({ data: { completed: true, claimed: false }, error: null })
+                })
+              })
+            })
+          } as any;
+        }
+        return {} as any;
+      });
+
+      // A parallel request claimed it first: the RPC answers false.
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: false, error: null } as any);
+
+      const result = await runClaimTaskReward('user-123', { taskKey: 'complete_profile' });
+
+      expect(result.success).toBe(false);
+      expect(result.reward).toBeUndefined();
+      expect(result.message).toContain('já resgatou');
+    });
+
+    it('returns an error and no reward when the claim RPC fails', async () => {
+      vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
+        if (tableName === 'user_tasks') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: () => Promise.resolve({ data: { completed: true, claimed: false }, error: null })
+                })
+              })
+            })
+          } as any;
+        }
+        return {} as any;
+      });
+
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: null, error: { message: 'boom' } } as any);
+
+      const result = await runClaimTaskReward('user-123', { taskKey: 'complete_profile' });
+
+      expect(result.error).toBeDefined();
+      expect(result.success).toBeUndefined();
     });
   });
 });
