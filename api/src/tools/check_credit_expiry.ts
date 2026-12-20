@@ -31,55 +31,51 @@ export async function runCheckCreditExpiry(userId: string) {
       .filter(tx => tx.type === 'usage')
       .reduce((sum, tx) => sum + tx.amount, 0);
 
-    // 3. FIFO para lotes de compras (purchase)
+    // 3. FIFO sobre TODOS os depósitos (compras, bônus, cupons), do mais antigo ao mais novo,
+    // igual ao get_active_credits do banco. Cada lote é classificado pela própria validade
+    // (expires_at), não pelo tipo: bônus de cupom e de tarefa vencem em 2 meses, o de boas-vindas não vence.
     let remainingUsed = totalUsed;
-    const activePurchaseBatches = [];
-    const expiredPurchaseBatches = [];
-
-    const purchases = (txs || []).filter(tx => tx.type === 'purchase');
+    type ActiveBatch = { amount: number; expiresAt: Date | null; dateStr: string };
+    type ExpiredBatch = { amount: number; expiredAt: Date; dateStr: string };
+    const activePurchaseBatches: ActiveBatch[] = [];
+    const expiredPurchaseBatches: ExpiredBatch[] = [];
+    const activeBonusBatches: ActiveBatch[] = [];
+    const expiredBonusBatches: ExpiredBatch[] = [];
     const now = new Date();
 
-    for (const p of purchases) {
-      if (remainingUsed >= p.amount) {
-        remainingUsed -= p.amount;
-      } else {
-        const availableAmount = p.amount - remainingUsed;
-        remainingUsed = 0;
+    const deposits = (txs || []).filter(tx => tx.type !== 'usage');
 
-        const expiryDate = p.expires_at ? new Date(p.expires_at) : null;
-        if (expiryDate) {
-          if (expiryDate > now) {
-            activePurchaseBatches.push({
-              amount: availableAmount,
-              expiresAt: expiryDate,
-              dateStr: expiryDate.toLocaleDateString('pt-BR')
-            });
-          } else {
-            expiredPurchaseBatches.push({
-              amount: availableAmount,
-              expiredAt: expiryDate,
-              dateStr: expiryDate.toLocaleDateString('pt-BR')
-            });
-          }
-        } else {
-          // Lote sem expiração definida (caso antigo)
-          activePurchaseBatches.push({
-            amount: availableAmount,
-            expiresAt: null,
-            dateStr: 'Sem expiração'
-          });
-        }
+    for (const d of deposits) {
+      if (remainingUsed >= d.amount) {
+        remainingUsed -= d.amount;
+        continue;
+      }
+
+      const availableAmount = d.amount - remainingUsed;
+      remainingUsed = 0;
+
+      const isPurchase = d.type === 'purchase';
+      const expiryDate = d.expires_at ? new Date(d.expires_at) : null;
+
+      if (expiryDate && expiryDate <= now) {
+        const expired = { amount: availableAmount, expiredAt: expiryDate, dateStr: expiryDate.toLocaleDateString('pt-BR') };
+        (isPurchase ? expiredPurchaseBatches : expiredBonusBatches).push(expired);
+      } else {
+        const active = {
+          amount: availableAmount,
+          expiresAt: expiryDate,
+          dateStr: expiryDate ? expiryDate.toLocaleDateString('pt-BR') : 'Sem expiração'
+        };
+        (isPurchase ? activePurchaseBatches : activeBonusBatches).push(active);
       }
     }
 
-    // 4. Calcular bônus e outros tipos que não expiram
-    const totalBonus = (txs || [])
-      .filter(tx => tx.type !== 'purchase' && tx.type !== 'usage')
-      .reduce((sum, tx) => sum + tx.amount, 0);
+    const totalBonus = activeBonusBatches.reduce((sum, batch) => sum + batch.amount, 0);
 
     const activeList = [];
-    if (totalBonus > 0) {
-      activeList.push(`- **${totalBonus} créditos** recebidos como bônus (Sem data de expiração)`);
+    for (const batch of activeBonusBatches) {
+      const expStr = batch.expiresAt ? `expiram em ${batch.dateStr}` : 'Sem data de expiração';
+      activeList.push(`- **${batch.amount} créditos** recebidos como bônus (${expStr})`);
     }
 
     for (const batch of activePurchaseBatches) {
@@ -97,9 +93,10 @@ export async function runCheckCreditExpiry(userId: string) {
       messageLines.push('Nenhum crédito ativo no momento.');
     }
 
-    if (expiredPurchaseBatches.length > 0) {
+    const allExpired = [...expiredPurchaseBatches, ...expiredBonusBatches];
+    if (allExpired.length > 0) {
       messageLines.push('\nLotes expirados recentemente:');
-      for (const batch of expiredPurchaseBatches) {
+      for (const batch of allExpired) {
         messageLines.push(`- ${batch.amount} créditos expirados em ${batch.dateStr}`);
       }
     }
@@ -108,6 +105,8 @@ export async function runCheckCreditExpiry(userId: string) {
       success: true,
       activeBatches: activePurchaseBatches,
       expiredBatches: expiredPurchaseBatches,
+      bonusBatches: activeBonusBatches,
+      expiredBonusBatches,
       bonusCredits: totalBonus,
       message: messageLines.join('\n')
     };
