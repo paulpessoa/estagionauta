@@ -1,14 +1,30 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    {
+      "source": "/(dashboard|login|esqueci-senha|redefinir-senha|cadastro|cadastro-agencia|admin|analises|email-logs|agencias|calculadora|simulador-entrevistas|candidaturas|precos|comprar-creditos|configuracoes|perfil|creditos|minhas-analises|analise-curriculo|resultado-curriculo-exemplo|sucesso|convide-amigos|recompensas|privacy-policy|termos-de-uso|status|feedback)",
+      "destination": "/"
+    },
+    {
+      "source": "/(admin|analises|analise|simulador-entrevistas|resultado-curriculo|r)/(.*)",
+      "destination": "/"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(self), geolocation=(self)" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=(self)"
+        }
       ]
     }
   ]
