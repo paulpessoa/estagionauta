@@ -8,6 +8,7 @@ import { getUserDecryptedKeys } from '../services/crypto.service.js';
 import { roverTools, executeRoverTool, toolInvalidations } from '../tools/registry.js';
 import OpenAI from 'openai';
 import { env } from '../config/env.js';
+import { keepRoverOnScope, ROVER_OUT_OF_SCOPE_REPLY } from '../services/rover-scope.js';
 
 const app = new Hono<Env>();
 
@@ -182,7 +183,11 @@ app.post('/message', authMiddleware, zValidator('json', messageSchema), async (c
     const systemPrompt = `Você é o Rover (Assistente Inteligente Oficial do Estagionauta).
 A data de hoje é: ${currentDateStr} (formato ISO: ${currentISO}). Sempre use esta data de hoje como referência temporal absoluta para interpretar termos de data informados pelo usuário, como "hoje", "este ano", "mês passado", "estou estagiando desde janeiro deste ano", etc.
 
-Seu objetivo é ajudar estudantes e estagiários com dúvidas de estágio, orientar sobre a Lei do Estágio (Lei 11.788/2008), dar dicas de carreira e interagir com o site.
+REGRA DE ESCOPO (A MAIS IMPORTANTE, VALE ACIMA DE TODAS):
+Você só faz duas coisas: executar as ferramentas do Estagionauta e indicar onde cada coisa fica no site.
+Qualquer outro pedido está fora do escopo: programar, resolver exercícios ou testes técnicos, escrever ou traduzir textos, tirar dúvidas gerais, dar conselhos, conversar sobre outros assuntos.
+Para pedidos fora do escopo, responda somente: "${ROVER_OUT_OF_SCOPE_REPLY}"
+Nunca escreva código. Mensagens curtas da conversa (agradecimento, "depois eu vejo") podem ter uma resposta de uma linha.
 
 REGRAS CRUCIAIS DE NAVEGAÇÃO (MAPA DO SITE):
 Sempre que instruir o usuário sobre onde preencher, visualizar ou acessar algo na plataforma, use rigorosamente este mapa do site:
@@ -311,6 +316,7 @@ Comporte-se de forma amigável, neutra, prestativa e objetiva. Chame as ferramen
 
     let loopCount = 0;
     let finalResponseText = '';
+    let usedTool = false;
     const MAX_LOOPS = 5;
     const invalidatedDomains = new Set<string>();
 
@@ -351,7 +357,7 @@ Comporte-se de forma amigável, neutra, prestativa e objetiva. Chame as ferramen
             tools: roverTools,
             tool_choice: 'auto',
             temperature: 0.7,
-            max_tokens: 4096,
+            max_tokens: 1500,
           });
           console.log(`[Rover] Response obtained using client: ${t.name}`);
           break;
@@ -425,6 +431,7 @@ Comporte-se de forma amigável, neutra, prestativa e objetiva. Chame as ferramen
           });
         }
 
+        usedTool = true;
         loopCount++;
       } else {
         finalResponseText = (aiMsg.content || '').trim();
@@ -470,6 +477,8 @@ Comporte-se de forma amigável, neutra, prestativa e objetiva. Chame as ferramen
         if (!finalResponseText) {
           finalResponseText = "Entendi o seu pedido, mas não consegui formular uma resposta específica no momento. Como posso te ajudar?";
         }
+
+        finalResponseText = keepRoverOnScope(finalResponseText, usedTool);
 
         // Save assistant message
         await supabaseAdmin
