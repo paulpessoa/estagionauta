@@ -76,9 +76,7 @@ export default function Login() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: redirectTarget === '/'
-            ? window.location.origin
-            : `${window.location.origin}/login?redirect=${encodeURIComponent(redirectTarget)}`,
+          redirectTo: window.location.origin,
         },
       })
 
