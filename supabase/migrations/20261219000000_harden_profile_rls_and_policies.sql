@@ -380,6 +380,34 @@ CREATE POLICY "Users can view their own referral invites" ON public.referral_inv
   FOR SELECT TO authenticated
   USING (auth.uid() = referrer_id);
 
+-- ---------------------------------------------------------------------------
+-- 10. Policies found only in production (pre-check of 2026-12-20)
+-- ---------------------------------------------------------------------------
+-- feedbacks: the open insert policy in production has another name, and a read
+-- policy let any anonymous visitor read every row (e-mails included). The
+-- client never reads its own feedback; admins keep their own SELECT policy.
+DROP POLICY IF EXISTS "Anyone can insert feedback" ON public.feedbacks;
+DROP POLICY IF EXISTS "Users can read their own feedback" ON public.feedbacks;
+
+-- user-avatars: any logged-in user could overwrite or delete any avatar. The
+-- front uploads "<uid>-<timestamp>.<ext>" at the bucket root.
+DROP POLICY IF EXISTS "Authenticated users can upload avatars" ON storage.objects;
+DROP POLICY IF EXISTS "Authenticated users can update avatars" ON storage.objects;
+DROP POLICY IF EXISTS "Authenticated users can delete avatars" ON storage.objects;
+
+DROP POLICY IF EXISTS "Users can upload own avatar file" ON storage.objects;
+CREATE POLICY "Users can upload own avatar file" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'user-avatars' AND name LIKE auth.uid()::text || '-%');
+DROP POLICY IF EXISTS "Users can update own avatar file" ON storage.objects;
+CREATE POLICY "Users can update own avatar file" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'user-avatars' AND name LIKE auth.uid()::text || '-%');
+DROP POLICY IF EXISTS "Users can delete own avatar file" ON storage.objects;
+CREATE POLICY "Users can delete own avatar file" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'user-avatars' AND name LIKE auth.uid()::text || '-%');
+
 COMMIT;
 
 -- ---------------------------------------------------------------------------
@@ -457,3 +485,13 @@ COMMIT;
 -- CREATE POLICY "Users can manage their own tasks" ON public.user_tasks FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 -- DROP POLICY IF EXISTS "Users can view their own referral invites" ON public.referral_invites;
 -- CREATE POLICY "Users can manage their own referral invites" ON public.referral_invites FOR ALL USING (auth.uid() = referrer_id) WITH CHECK (auth.uid() = referrer_id);
+--
+-- -- 10.
+-- CREATE POLICY "Anyone can insert feedback" ON public.feedbacks FOR INSERT WITH CHECK (true);
+-- CREATE POLICY "Users can read their own feedback" ON public.feedbacks FOR SELECT USING ((auth.jwt() ->> 'email') = email OR auth.role() = 'anon');
+-- DROP POLICY IF EXISTS "Users can upload own avatar file" ON storage.objects;
+-- DROP POLICY IF EXISTS "Users can update own avatar file" ON storage.objects;
+-- DROP POLICY IF EXISTS "Users can delete own avatar file" ON storage.objects;
+-- CREATE POLICY "Authenticated users can upload avatars" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'user-avatars' AND auth.role() = 'authenticated');
+-- CREATE POLICY "Authenticated users can update avatars" ON storage.objects FOR UPDATE USING (bucket_id = 'user-avatars' AND auth.role() = 'authenticated');
+-- CREATE POLICY "Authenticated users can delete avatars" ON storage.objects FOR DELETE USING (bucket_id = 'user-avatars' AND auth.role() = 'authenticated');
