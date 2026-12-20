@@ -5,11 +5,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 import { 
-  Upload, 
   Camera, 
   X, 
   Loader2, 
-  CheckCircle,
   AlertCircle
 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -62,13 +60,9 @@ export function AvatarUpload({
     }
 
     setError(null)
-    
-    // Criar preview
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      setPreviewUrl(e.target?.result as string)
-    }
-    reader.readAsDataURL(file)
+    setPreviewUrl(URL.createObjectURL(file))
+    // Upload right away: a second confirm button was easy to miss
+    void handleUpload()
   }
 
   const handleUpload = async () => {
@@ -129,6 +123,9 @@ export function AvatarUpload({
 
     } catch (error) {
       console.error('Error uploading avatar:', error)
+      // Drop the preview so it does not look saved, and allow picking the same file again
+      setPreviewUrl(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
       setError('Erro ao fazer upload da imagem. Tente novamente.')
       toast({
         title: "Erro",
@@ -243,31 +240,11 @@ export function AvatarUpload({
           className="hidden"
         />
 
-        {/* Upload Button */}
-        {previewUrl && !uploading && (
-          <Button
-            onClick={handleUpload}
-            size="sm"
-            className="w-full flex items-center gap-2"
-          >
-            <Upload className="h-4 w-4" />
-            Fazer Upload
-          </Button>
-        )}
-
         {/* Error Message */}
         {error && (
           <div className="flex items-center gap-2 text-red-600 text-sm">
             <AlertCircle className="h-4 w-4" />
             {error}
-          </div>
-        )}
-
-        {/* Success Message */}
-        {!error && !uploading && previewUrl && (
-          <div className="flex items-center gap-2 text-green-600 text-sm">
-            <CheckCircle className="h-4 w-4" />
-            Imagem selecionada
           </div>
         )}
       </div>

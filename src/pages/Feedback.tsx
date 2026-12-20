@@ -8,10 +8,12 @@ import { Star, MessageSquareCode, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { toast } from 'sonner'
 import { apiClient } from '@/lib/apiClient'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function Feedback() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [rating, setRating] = useState<number>(0)
   const [hoverRating, setHoverRating] = useState<number>(0)
   const [comment, setComment] = useState('')
@@ -46,6 +48,11 @@ export default function Feedback() {
       setShowCommentField(true)
     }
   }, [searchParams])
+
+  // Signed-in users should not have to retype the e-mail we already know
+  useEffect(() => {
+    if (user?.email) setEmail((current) => current || user.email!)
+  }, [user])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
