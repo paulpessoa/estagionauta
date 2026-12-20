@@ -59,25 +59,38 @@ const mockFetch = vi.fn().mockResolvedValue({
 });
 global.fetch = mockFetch as any;
 
-/** Mocks the user_profiles read and the interview_simulations insert used by start_interview. */
-function mockInterviewTables(credits: number) {
+/** Mocks the user_profiles read and the interview_simulations insert/delete used by start_interview. */
+function mockInterviewTables(
+  credits: number,
+  options?: { insertError?: { message: string } | null }
+) {
   const mockSingleProfile = vi.fn().mockResolvedValue({ data: { full_name: 'John Doe', credits }, error: null });
   const mockEqProfile = vi.fn().mockReturnValue({ single: mockSingleProfile });
   const mockSelectProfile = vi.fn().mockReturnValue({ eq: mockEqProfile });
 
-  const mockSingleInsert = vi.fn().mockResolvedValue({ data: { id: 'sim-123' }, error: null });
+  const mockSingleInsert = vi.fn().mockResolvedValue(
+    options?.insertError
+      ? { data: null, error: options.insertError }
+      : { data: { id: 'sim-123' }, error: null }
+  );
   const mockSelectInsert = vi.fn().mockReturnValue({ single: mockSingleInsert });
   const mockInsert = vi.fn().mockReturnValue({ select: mockSelectInsert });
+
+  const mockDeleteEqUser = vi.fn().mockResolvedValue({ error: null });
+  const mockDeleteEqId = vi.fn().mockReturnValue({ eq: mockDeleteEqUser });
+  const mockDelete = vi.fn().mockReturnValue({ eq: mockDeleteEqId });
 
   vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
     if (tableName === 'user_profiles') {
       return { select: mockSelectProfile } as any;
     }
     if (tableName === 'interview_simulations') {
-      return { insert: mockInsert } as any;
+      return { insert: mockInsert, delete: mockDelete } as any;
     }
     return {} as any;
   });
+
+  return { mockInsert, mockDelete, mockDeleteEqId, mockDeleteEqUser };
 }
 
 describe('Sprint 1 Rover Tools Tests', () => {
@@ -141,6 +154,28 @@ describe('Sprint 1 Rover Tools Tests', () => {
       expect(result.requiresCredits).toBe(true);
       expect(generateNextInterviewQuestionAI).not.toHaveBeenCalled();
       expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
+    });
+
+    it('does not charge credits when saving the simulation fails', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
+      mockInterviewTables(5, { insertError: { message: 'db insert failed' } });
+
+      const result = await runStartInterview('user-123', { jobTitle: 'QA Intern' });
+
+      expect(result.error).toContain('salvar a simulação');
+      expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('consume_credits', expect.any(Object));
+    });
+
+    it('discards the created simulation when charging credits returns false', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: false, error: null } as any);
+      const { mockDelete, mockDeleteEqId, mockDeleteEqUser } = mockInterviewTables(5);
+
+      const result = await runStartInterview('user-123', { jobTitle: 'QA Intern' });
+
+      expect(result.requiresCredits).toBe(true);
+      expect(mockDelete).toHaveBeenCalled();
+      expect(mockDeleteEqId).toHaveBeenCalledWith('id', 'sim-123');
+      expect(mockDeleteEqUser).toHaveBeenCalledWith('user_id', 'user-123');
     });
   });
 
