@@ -1,3 +1,4 @@
+import { publicAgencyDescription } from '@/lib/agencyDescription'
 import { useState } from 'react'
 import { Agency } from '@/types/agency'
 import { toast } from 'sonner'
@@ -38,7 +39,7 @@ export function AgencyCard({ agency, onReviewClick, onViewReviews }: AgencyCardP
                     </Badge>
                   )}
                 </CardTitle>
-                <CardDescription className="mt-2">{agency.description}</CardDescription>
+                <CardDescription className="mt-2">{publicAgencyDescription(agency.description)}</CardDescription>
               </div>
             </div>
             <div className="text-right flex-shrink-0">

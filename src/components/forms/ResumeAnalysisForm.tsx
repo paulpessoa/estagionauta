@@ -443,7 +443,7 @@ export function ResumeAnalysisForm({
                     {formData.hasSpecificJob && (
                       <li>• Análise de adequação para a vaga específica</li>
                     )}
-                    <li>• Resultado enviado por email em até 48h</li>
+                    <li>• Resultado na hora, salvo em Minhas Análises</li>
                   </ul>
                 </div>
               </div>
