@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepRoverOnScope, ROVER_OUT_OF_SCOPE_REPLY } from '../routes/rover.routes.js';
+import { keepRoverOnScope, ROVER_OUT_OF_SCOPE_REPLY } from '../services/rover-scope.js';
 
 describe('keepRoverOnScope', () => {
   it('replaces code written without any tool', () => {
