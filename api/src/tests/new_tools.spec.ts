@@ -145,69 +145,49 @@ describe('Sprint 1 Rover Tools Tests', () => {
   });
 
   describe('redeem_coupon tool', () => {
-    it('redeems coupon and adds credits successfully', async () => {
-      const mockSingleCoupon = vi.fn().mockResolvedValue({ 
-        data: { code: 'CUPOMTESTE', credits: 10, used_count: 0, max_uses: null, expires_at: null }, 
-        error: null 
-      });
-      const mockEqCoupon = vi.fn().mockReturnValue({ single: mockSingleCoupon });
-      const mockSelectCoupon = vi.fn().mockReturnValue({ eq: mockEqCoupon });
+    it('redeems the coupon through the atomic RPC', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: { status: 'ok', credits: 10 }, error: null } as any);
 
-      const mockMaybeSingleRedemption = vi.fn().mockResolvedValue({ data: null, error: null });
-      const mockEqRedemption2 = vi.fn().mockReturnValue({ maybeSingle: mockMaybeSingleRedemption });
-      const mockEqRedemption = vi.fn().mockReturnValue({ eq: mockEqRedemption2 });
-      const mockSelectRedemption = vi.fn().mockReturnValue({ eq: mockEqRedemption });
-
-      const mockInsertRedemption = vi.fn().mockResolvedValue({ error: null });
-
-      const mockEqUpdate = vi.fn().mockResolvedValue({ error: null });
-      const mockUpdateCoupon = vi.fn().mockReturnValue({ eq: mockEqUpdate });
-
-      vi.mocked(supabaseAdmin.from).mockImplementation((tableName: string) => {
-        if (tableName === 'coupons') {
-          return { 
-            select: mockSelectCoupon,
-            update: mockUpdateCoupon
-          } as any;
-        }
-        if (tableName === 'coupon_redemptions') {
-          return { 
-            select: mockSelectRedemption,
-            insert: mockInsertRedemption
-          } as any;
-        }
-        return {} as any;
-      });
-
-      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: true, error: null } as any);
-
-      const result = await runRedeemCoupon('user-123', { code: 'CUPOMTESTE' });
+      const result = await runRedeemCoupon('user-123', { code: ' cupomteste ' });
 
       expect(result.success).toBe(true);
       expect(result.creditsAdded).toBe(10);
-      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('add_credits', {
-        user_uuid: 'user-123',
-        amount: 10,
-        description: 'Resgate do cupom promocional: CUPOMTESTE'
+      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('redeem_coupon', {
+        p_user_id: 'user-123',
+        p_code: 'CUPOMTESTE'
       });
+      expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('add_credits', expect.anything());
     });
 
     it.each([
-      ['expired', { expires_at: '2020-01-01T00:00:00Z', max_uses: null, used_count: 0 }, 'expirou'],
-      ['exhausted', { expires_at: null, max_uses: 5, used_count: 5 }, 'limite máximo'],
-    ])('rejects %s coupons without granting credits', async (_label, limits, expectedError) => {
-      const mockSingleCoupon = vi.fn().mockResolvedValue({
-        data: { code: 'UFPE15', credits: 15, ...limits },
-        error: null
-      });
-      vi.mocked(supabaseAdmin.from).mockReturnValue({
-        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: mockSingleCoupon }) })
-      } as any);
-      vi.mocked(supabaseAdmin.rpc).mockClear();
+      ['expired', 'expirou'],
+      ['limit', 'limite máximo'],
+      ['already', 'já resgatou'],
+      ['invalid', 'inválido'],
+    ])('maps the %s status to an error without granting credits', async (status, expectedError) => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: { status }, error: null } as any);
 
       const result = await runRedeemCoupon('user-123', { code: 'UFPE15' });
 
       expect(result.error).toContain(expectedError);
+      expect(result.success).toBeUndefined();
+    });
+
+    it('returns an error when the RPC fails', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockResolvedValue({ data: null, error: { message: 'boom' } } as any);
+
+      const result = await runRedeemCoupon('user-123', { code: 'UFPE15' });
+
+      expect(result.error).toBeDefined();
+      expect(result.success).toBeUndefined();
+    });
+
+    it('rejects an empty code without calling the database', async () => {
+      vi.mocked(supabaseAdmin.rpc).mockClear();
+
+      const result = await runRedeemCoupon('user-123', { code: '   ' });
+
+      expect(result.error).toContain('vazio');
       expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
     });
   });
