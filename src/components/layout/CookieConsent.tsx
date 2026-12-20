@@ -124,19 +124,20 @@ export function CookieConsent() {
   if (!showBanner) return null
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:w-[480px] bg-background/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 z-[100] animate-in fade-in slide-in-from-bottom-8 duration-300">
+    <div className="fixed bottom-2 left-2 right-2 max-h-[85dvh] overflow-y-auto md:left-auto md:right-6 md:bottom-6 md:w-[480px] bg-background/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-3 md:p-6 z-[100] animate-in fade-in slide-in-from-bottom-8 duration-300">
       <div className="flex gap-4">
-        <div className="h-10 w-10 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 flex items-center justify-center rounded-xl flex-shrink-0 mt-0.5">
+        <div className="hidden md:flex h-10 w-10 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 items-center justify-center rounded-xl flex-shrink-0 mt-0.5">
           <Cookie className="h-5 w-5" />
         </div>
         
-        <div className="flex-1 space-y-3">
+        <div className="flex-1 space-y-2 md:space-y-3">
           <div className="space-y-1">
             <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
               Sua privacidade e controle
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Utilizamos cookies para personalizar sua experiência e coletar dados analíticos sobre o uso do site. Em conformidade com a LGPD, solicitamos seu consentimento para ativar esses cookies. Veja nossa{' '}
+              <span className="md:hidden">Com seu consentimento (LGPD), usamos cookies de análise de uso.{' '}</span>
+              <span className="hidden md:inline">Utilizamos cookies para personalizar sua experiência e coletar dados analíticos sobre o uso do site. Em conformidade com a LGPD, solicitamos seu consentimento para ativar esses cookies. Veja nossa{' '}</span>
               <Link to="/privacy-policy" className="text-blue-600 hover:underline dark:text-blue-400 font-medium">
                 Política de Privacidade
               </Link>.
@@ -197,7 +198,7 @@ export function CookieConsent() {
             </div>
           )}
 
-          <div className="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 mt-4">
+          <div className="flex flex-wrap justify-between items-center gap-3 pt-2 md:pt-3 border-t border-slate-100 dark:border-slate-800/80 md:mt-4">
             <button
               type="button"
               onClick={() => setIsCustomizing(!isCustomizing)}

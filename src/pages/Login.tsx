@@ -12,6 +12,18 @@ import { Mail, Lock, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useEffect } from 'react'
 
+/** Accepts only in-app paths, to avoid open redirects through ?redirect= */
+function safeRedirect(target: string | null): string {
+  if (!target || !target.startsWith('/') || target.startsWith('/login')) return '/'
+  try {
+    const url = new URL(target, window.location.origin)
+    if (url.origin !== window.location.origin || url.pathname.startsWith('//')) return '/'
+    return url.pathname + url.search + url.hash
+  } catch {
+    return '/'
+  }
+}
+
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -23,13 +35,14 @@ export default function Login() {
   const { user } = useAuth()
   
   const isRegistered = searchParams.get('registered') === 'true'
+  const redirectTarget = safeRedirect(searchParams.get('redirect'))
 
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      navigate('/')
+      navigate(redirectTarget, { replace: true })
     }
-  }, [user, navigate])
+  }, [user, navigate, redirectTarget])
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -49,7 +62,7 @@ export default function Login() {
           title: "Login realizado com sucesso!",
           description: "Bem-vindo de volta ao Estagionauta.",
         })
-        navigate('/')
+        navigate(redirectTarget, { replace: true })
       }
     } catch (error) {
       setError('Erro inesperado. Tente novamente.')
@@ -63,7 +76,9 @@ export default function Login() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: redirectTarget === '/'
+            ? window.location.origin
+            : `${window.location.origin}/login?redirect=${encodeURIComponent(redirectTarget)}`,
         },
       })
 
