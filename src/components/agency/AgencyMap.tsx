@@ -1,3 +1,4 @@
+import { publicAgencyDescription } from '@/lib/agencyDescription'
 
 import { useState, useEffect } from 'react'
 import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-maps/api'
@@ -145,7 +146,7 @@ export function AgencyMap({ agencies, userLocation, mapCenter }: AgencyMapProps)
 
                   {agency.description && (
                     <p className="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
-                      {agency.description}
+                      {publicAgencyDescription(agency.description)}
                     </p>
                   )}
 
