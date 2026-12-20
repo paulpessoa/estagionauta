@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,6 +20,7 @@ export function ProtectedRoute({
   fallback 
 }: ProtectedRouteProps) {
   const { user, profile, isLoading, isSupabaseAvailable } = useAuth()
+  const { pathname, search, hash } = useLocation()
 
   // Se ainda está carregando, mostra loading
   if (isLoading) {
@@ -66,6 +67,12 @@ export function ProtectedRoute({
   if (requireAuth && (!user || !profile)) {
     if (fallback) {
       return <>{fallback}</>
+    }
+
+    // Only without a session: redirecting a user with no profile would loop with /login
+    if (!user) {
+      const target = encodeURIComponent(pathname + search + hash)
+      return <Navigate to={`/login?redirect=${target}`} replace />
     }
 
     return (
