@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
           </p>
           <div className="mt-4">
             <Badge variant="secondary" className="text-sm">
-              Última atualização: {new Date().toLocaleDateString('pt-BR')}
+              Última atualização: 20/12/2026
             </Badge>
           </div>
         </div>
@@ -201,6 +201,27 @@ export default function PrivacyPolicy() {
             </CardContent>
           </Card>
 
+          {/* Rover e IA */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Database className="h-5 w-5 text-blue-600" />
+                Assistente Rover e Inteligência Artificial
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-gray-700 dark:text-gray-300">
+              <p>
+                As mensagens que você envia ao Rover e as respostas ficam guardadas na sua conta. Nós podemos
+                analisá-las para entender o uso e melhorar o serviço. Você pode apagar o histórico no próprio chat,
+                e ele também é apagado se você excluir a conta.
+              </p>
+              <p>
+                Para gerar respostas e análises, suas mensagens e o conteúdo do seu currículo são processados por
+                provedores de IA (Google, OpenAI e Groq). Não envie no chat dados sensíveis, como documentos ou senhas.
+              </p>
+            </CardContent>
+          </Card>
+
           {/* Seus Direitos */}
           <Card>
             <CardHeader>
@@ -285,7 +306,7 @@ export default function PrivacyPolicy() {
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-blue-600" />
-                  <span>Endereço: São Paulo, SP, Brasil</span>
+                  <span>Endereço: Recife, PE, Brasil</span>
                 </div>
               </div>
             </CardContent>
