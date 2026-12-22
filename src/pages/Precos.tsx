@@ -17,7 +17,6 @@ const plans = [
     icon: Star,
     credits: 5,
     price: 0,
-    originalPrice: 0,
     popular: false,
     description: '5 créditos grátis, uma única vez, no cadastro'
   },
@@ -27,7 +26,6 @@ const plans = [
     icon: Zap,
     credits: 30,
     price: 5.97,
-    originalPrice: 9.90,
     popular: true,
     description: '30 créditos avulsos'
   },
@@ -37,7 +35,6 @@ const plans = [
     icon: Crown,
     credits: 90,
     price: 14.97,
-    originalPrice: 24.90,
     popular: false,
     description: '90 créditos avulsos'
   }
@@ -151,13 +148,10 @@ export default function Precos() {
                 </CardHeader>
                 
                 <CardContent className="space-y-6 flex-grow flex flex-col justify-end">
-                  {/* Price with promo anchor */}
+                  {/* Price */}
                   <div className="text-center">
                     {plan.price > 0 ? (
                       <div className="flex flex-col items-center justify-center">
-                        <div className="text-sm line-through text-muted-foreground font-medium">
-                          De R$ {plan.originalPrice.toFixed(2).replace('.', ',')}
-                        </div>
                         <div className="text-4xl font-extrabold text-gray-900 dark:text-white mt-1">
                           R$ {plan.price.toFixed(2).replace('.', ',')}
                           <span className="text-xs text-muted-foreground font-normal ml-1">

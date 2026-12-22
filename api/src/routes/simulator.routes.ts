@@ -407,9 +407,25 @@ app.delete('/:id', authMiddleware, async (c) => {
   }
 });
 
+// A voz não cobra crédito, então quem usa a chave do servidor tem limite: tamanho
+// do texto (uma fala do entrevistador é curta) e áudios novos por dia.
+// Contador em memória: basta para uma instância só; zera quando ela reinicia.
+const TTS_MAX_CHARS = 1500;
+const TTS_DAILY_LIMIT = Number(process.env.TTS_DAILY_LIMIT || 40);
+const ttsUsage = new Map<string, { day: string; count: number }>();
+
+function takeTtsQuota(userId: string): boolean {
+  const day = new Date().toISOString().slice(0, 10);
+  const used = ttsUsage.get(userId);
+  const count = used?.day === day ? used.count : 0;
+  if (count >= TTS_DAILY_LIMIT) return false;
+  ttsUsage.set(userId, { day, count: count + 1 });
+  return true;
+}
+
 // POST /api/simulator/tts - Generate Text-to-Speech audio (with Supabase Storage cache)
 app.post('/tts', authMiddleware, zValidator('json', z.object({ 
-  text: z.string().min(1),
+  text: z.string().min(1).max(TTS_MAX_CHARS),
   voice: z.string().optional()
 })), async (c) => {
   const user = c.get('user');
@@ -455,6 +471,10 @@ app.post('/tts', authMiddleware, zValidator('json', z.object({
     // 2. Generate audio via OpenAI
     if (!openaiApiKey) {
       return c.json({ error: 'Chave de API do OpenAI não configurada no servidor' }, 500);
+    }
+    // Só áudio novo com a chave do servidor conta (cache e chave própria não)
+    if (!keys.openaiKey && !takeTtsQuota(user.id)) {
+      return c.json({ error: 'Limite diário de áudio atingido. Tente de novo amanhã.' }, 429);
     }
     const ttsOpenai = new OpenAI({ apiKey: openaiApiKey });
     const mp3 = await ttsOpenai.audio.speech.create({

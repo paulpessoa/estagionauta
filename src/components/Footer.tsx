@@ -26,7 +26,7 @@ export function Footer() {
           </p>
           <div className="flex space-x-4 mt-2 justify-center md:justify-start">
             <a
-              href="https://www.linkedin.com/company/menvo"
+              href="https://www.linkedin.com/in/paulmspessoa"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
@@ -94,7 +94,7 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-slate-700 dark:text-white">
               <li>
-                <a href="https://wa.me/558199509777" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">
+                <a href="https://wa.me/5581995097377" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">
                   Contato (WhatsApp)
                 </a>
               </li>

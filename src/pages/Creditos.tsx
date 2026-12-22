@@ -35,7 +35,6 @@ const packages = [
     icon: Star,
     credits: 5,
     price: 0,
-    originalPrice: 0,
     popular: false,
     color: 'border-slate-200 dark:border-slate-800',
     description: '5 créditos grátis, uma única vez, no cadastro'
@@ -46,7 +45,6 @@ const packages = [
     icon: Zap,
     credits: 30,
     price: 5.97,
-    originalPrice: 9.90,
     popular: true,
     color: 'border-violet-500 ring-2 ring-violet-500/20',
     description: '30 créditos avulsos'
@@ -57,7 +55,6 @@ const packages = [
     icon: Crown,
     credits: 90,
     price: 14.97,
-    originalPrice: 24.90,
     popular: false,
     color: 'border-purple-500',
     description: '90 créditos avulsos'
@@ -197,9 +194,6 @@ export default function Creditos() {
 
                           {pkg.price > 0 ? (
                             <div className="mb-4">
-                              <div className="text-xs line-through text-muted-foreground font-medium">
-                                De R$ {pkg.originalPrice?.toFixed(2).replace('.', ',')}
-                              </div>
                               <div className="text-2xl font-bold text-foreground flex items-baseline gap-1 mt-0.5">
                                 R$ {pkg.price.toFixed(2).replace('.', ',')}
                                 <span className="text-xs text-muted-foreground font-normal">{" pagamento único"}</span>
