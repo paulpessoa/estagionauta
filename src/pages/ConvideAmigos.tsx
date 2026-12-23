@@ -230,7 +230,7 @@ export default function ConvideAmigos() {
         </div>
 
         {/* Blocos de Ação Principais */}
-        <div className="grid lg:grid-cols-3 gap-8 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
 
           {/* Link block */}
           <Card className="lg:col-span-2 shadow-sm border border-border/80 bg-card/45 backdrop-blur-sm flex flex-col justify-between">

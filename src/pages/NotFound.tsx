@@ -66,8 +66,8 @@ export default function NotFound() {
                     to="/agencias"
                     className="flex flex-col items-center space-y-2"
                   >
-                    <div className="h-8 w-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
-                      <MapPin className="h-4 w-4 text-green-600 dark:text-green-400" />
+                    <div className="h-8 w-8 bg-brand-100 dark:bg-brand-900 rounded-full flex items-center justify-center">
+                      <MapPin className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     </div>
                     <span className="font-medium">Mapa de Agências</span>
                   </Link>
@@ -92,8 +92,8 @@ export default function NotFound() {
                     rel="noopener noreferrer"
                     className="flex flex-col items-center space-y-2"
                   >
-                    <div className="h-8 w-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
-                      <Users className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    <div className="h-8 w-8 bg-brand-100 dark:bg-brand-900 rounded-full flex items-center justify-center">
+                      <Users className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     </div>
                     <span className="font-medium">Encontrar Mentores</span>
                   </a>

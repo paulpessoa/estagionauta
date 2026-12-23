@@ -266,8 +266,11 @@ ${analysis.name}`)
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: '#030712',
+        backgroundColor: '#ffffff',
         onclone: (clonedDoc) => {
+          // html2canvas corta o texto pela metade quando há `truncate`
+          clonedDoc.querySelector('h1.truncate')?.classList.remove('truncate')
+
           const actionButtons = clonedDoc.querySelector('#action-buttons')
           if (actionButtons) (actionButtons as HTMLElement).style.display = 'none'
           

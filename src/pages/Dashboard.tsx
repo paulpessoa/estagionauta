@@ -181,7 +181,7 @@ export default function Dashboard() {
             description: 'Pratique perguntas reais e melhore suas respostas com IA.',
             icon: Users,
             href: '/simulador-entrevistas',
-            color: 'bg-green-500',
+            color: 'bg-brand-600',
             quantity: simulationsCount,
             label: 'realizadas'
         },
@@ -190,7 +190,7 @@ export default function Dashboard() {
             description: 'Acompanhe suas candidaturas em um quadro visual organizado.',
             icon: BarChart3,
             href: '/candidaturas',
-            color: 'bg-orange-500',
+            color: 'bg-brand-950',
             quantity: candidaturasCount,
             label: 'cadastradas'
         },
