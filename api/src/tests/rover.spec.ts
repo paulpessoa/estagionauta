@@ -104,6 +104,20 @@ describe('Rover Tools & Abuse Service Tests', () => {
       expect(result.valorRecesso).toBe(600.0);
     });
 
+    it.each([
+      ['2026-03-01', '2026-08-31', 6], // último dia conta: seis meses fechados
+      ['2026-03-01', '2026-03-01', 0], // começou hoje, no dia 1º
+      ['2026-03-20', '2026-04-02', 0], // virou o mês, mas são 14 dias
+      ['2026-03-20', '2026-04-03', 1], // 15 dias contam como um mês
+      ['2026-01-31', '2026-02-28', 1], // mês curto
+      ['2025-03-10', '2026-03-09', 12], // um ano
+      ['2026-05-10', '2026-04-01', 0], // fim antes do início
+    ])('counts months from %s to %s', async (startDate, endDate, months) => {
+      const result = await runCalculateRecess({ startDate, endDate, salario: 1000 });
+
+      expect(result.monthsWorked).toBe(months);
+    });
+
     it('returns error for invalid date', async () => {
       const result = await runCalculateRecess({
         startDate: 'invalid-date',
