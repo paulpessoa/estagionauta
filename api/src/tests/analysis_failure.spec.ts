@@ -38,11 +38,11 @@ const insert = vi.fn(() => ({
   select: () => ({ single: async () => ({ data: { id: 'analysis-id' }, error: null }) }),
 }));
 
-const analyze = () =>
+const analyze = (resumeText = 'x'.repeat(60)) =>
   app.request('/api/analysis/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer token' },
-    body: JSON.stringify({ resumeText: 'x'.repeat(60) }),
+    body: JSON.stringify({ resumeText }),
   });
 
 describe('POST /api/analysis/analyze', () => {
@@ -67,6 +67,17 @@ describe('POST /api/analysis/analyze', () => {
     expect(((await res.json()) as { error: string }).error).toContain('Nenhum crédito foi cobrado');
     expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('refuses a PDF sent as base64 before calling the AI or charging', async () => {
+    vi.mocked(analyzeResumeAI).mockClear();
+
+    const res = await analyze(Buffer.from('%PDF-1.7 ' + 'x'.repeat(80)).toString('base64'));
+
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: string }).error).toContain('Nenhum crédito foi cobrado');
+    expect(analyzeResumeAI).not.toHaveBeenCalled();
+    expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
   });
 
   it('charges 3 credits and saves once when the AI answers', async () => {
