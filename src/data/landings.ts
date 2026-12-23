@@ -36,7 +36,7 @@ export const landings: Landing[] = [
     tool: '/analises/new',
     photoAlt: 'Mesa de estudante com folhas, marca-texto e uma caneca índigo',
     productTitle: 'Nota e o que ajustar',
-    steps: ['Crie a conta', 'Envie o PDF', 'Veja a nota'],
+    steps: ['Crie a conta', 'Preencha e envie', 'Veja a nota'],
     cost: 'Uma análise usa 3 créditos.',
     faq: [
       {
@@ -45,7 +45,7 @@ export const landings: Landing[] = [
       },
       {
         q: 'O que acontece com meu currículo?',
-        a: 'O texto é processado por provedores de IA (Google, OpenAI e Groq). A análise fica no seu histórico e você pode excluir.',
+        a: 'Ele é enviado para a IA (Google, OpenAI ou Groq) gerar a análise, que fica no seu histórico e você pode excluir.',
       },
       {
         q: 'Vou precisar pagar?',
@@ -58,13 +58,13 @@ export const landings: Landing[] = [
     path: '/estagio/entrevista',
     title: 'Simulador de entrevista de estágio com IA | Estagionauta',
     description:
-      'Treine a entrevista de estágio por texto ou voz e receba retorno da IA sobre suas respostas. 5 créditos grátis no cadastro.',
+      'Treine a entrevista de estágio por texto ou voz e receba nota e feedback da IA no final. 5 créditos grátis no cadastro.',
     h1: 'Treine antes da entrevista de estágio',
     tagline: 'Responda por texto ou voz e veja onde melhorar.',
     cta: 'Treinar entrevista',
     tool: '/simulador-entrevistas',
     photoAlt: 'Mesa de estudante com fone, caderno, relógio e uma caneca índigo',
-    productTitle: 'Pergunta, resposta e retorno',
+    productTitle: 'Pergunta, resposta e feedback no final',
     steps: ['Crie a conta', 'Diga a vaga', 'Responda'],
     cost: 'Uma simulação usa 1 crédito.',
     faq: [
@@ -74,7 +74,7 @@ export const landings: Landing[] = [
       },
       {
         q: 'Tem uma pessoa do outro lado?',
-        a: 'Não. Quem pergunta e dá o retorno é uma IA.',
+        a: 'Não. Quem pergunta e dá o feedback é uma IA.',
       },
       {
         q: 'Vou precisar pagar?',

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { Mic } from 'lucide-react'
 
-// Exemplo desenhado da conversa e do retorno. Tudo é fictício.
+// Exemplo desenhado da conversa e do feedback. Tudo é fictício.
 const wave = [10, 22, 34, 18, 40, 26, 14, 30, 44, 22, 12, 28, 36, 16, 24, 10]
 
 export default function EntrevistaDemo() {
@@ -42,7 +42,7 @@ export default function EntrevistaDemo() {
       </div>
 
       <motion.div {...rise(1.9)} className="rounded-3xl bg-white p-6 text-[#16163A] shadow-2xl sm:p-8">
-        <p className="font-display text-[1.3rem] font-semibold leading-tight">Retorno para Estágio em Marketing</p>
+        <p className="font-display text-[1.3rem] font-semibold leading-tight">Feedback final: Estágio em Marketing</p>
         <p className="mt-4 font-display text-[3.2rem] font-bold leading-none">
           72<span className="text-[1.5rem] text-[#55557A]">/100</span>
         </p>
