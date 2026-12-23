@@ -179,7 +179,7 @@ export default function Precos() {
                       className={`w-full ${
                         plan.popular 
                           ? 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold' 
-                          : 'bg-gray-900 hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100'
+                          : 'bg-brand-950 hover:bg-brand-900 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100'
                       }`}
                       onClick={() => handlePurchase(plan.id)}
                       disabled={loading === plan.id}

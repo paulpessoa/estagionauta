@@ -4,7 +4,7 @@
 
 Este documento se baseia no **[DESIGN.md](DESIGN.md)**, a especificação de marca e visual do Estagionauta, e o relaciona com o que está implementado hoje no código (`tailwind.config.ts`, `src/index.css`, `components.json`, `src/components/ui/`).
 
-> **Status.** O DESIGN.md define a identidade "cósmica" desejada (paleta própria, Space Grotesk + Inter, tema escuro como padrão). O código hoje usa os **tokens padrão do shadcn/ui (base `slate`)** mais classes da paleta do Tailwind (principalmente violet, indigo, blue e purple) aplicadas componente a componente. Os tokens de marca do DESIGN.md ainda não existem como variáveis CSS, e o app está travado no tema claro. As seções 2 a 11 documentam as duas camadas, e a seção 12 lista as diferenças.
+> **Status.** A identidade da marca está aplicada no site inteiro (só tema claro): o `src/index.css` aponta os tokens do shadcn para o índigo `#5B4AE4`, o `tailwind.config.ts` tem a escala `brand` e redireciona as paletas `violet`, `indigo`, `purple`, `blue`, `sky`, `cyan`, `fuchsia` e `pink` para ela, e Space Grotesk (títulos) e Inter (texto) são carregadas no `index.html`. As variáveis `--cosmic-*` e o tema escuro do DESIGN.md seguem sem implementação. Algumas tabelas abaixo ainda descrevem os padrões slate anteriores.
 
 ## 1. Marca
 
@@ -34,7 +34,7 @@ Neutros (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47`
 
 Gradientes: `--gradient-cosmic` (`#5B4AE4 → #9B59D0 → #E44D7B`, hero e CTA), `--gradient-nebula` (brilho de card com indigo/violeta a 8%), `--gradient-aurora` (`#2DB8A0 → #5B4AE4`, sucesso/créditos), `--gradient-void` (fundo radial escuro).
 
-> Observação: no DESIGN.md as colunas HSL e hex são próximas, mas não idênticas (por exemplo, `245 58% 51%` vira `#463ACB`, não `#5B4AE4`). Vale escolher uma como canônica ao levar esses tokens para o `src/index.css`.
+> Observação: a coluna hex é a canônica. `#5B4AE4` equivale a `247 74% 59%`, que é o valor usado no `src/index.css`.
 
 ### 2.2 Tokens semânticos implementados (`src/index.css`)
 

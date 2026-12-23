@@ -1166,8 +1166,8 @@ export default function SimuladorEntrevistas() {
               className="flex flex-col max-w-4xl mx-auto h-[80vh] border border-muted bg-card/60 backdrop-blur-md rounded-2xl overflow-hidden shadow-2xl"
             >
               {/* Chat Header */}
-              <div className="sticky top-14 z-50 px-6 py-4 border-b border-muted/60 flex items-center justify-between bg-muted/10 backdrop-blur-md bg-background/80">
-                <div className="flex items-center gap-3">
+              <div className="relative z-10 px-3 sm:px-6 py-4 border-b border-muted/60 flex items-center justify-between gap-2 bg-muted/10 backdrop-blur-md bg-background/80">
+                <div className="flex min-w-0 items-center gap-1 sm:gap-3">
                   <Button aria-label="Voltar"
                     onClick={() => {
                       navigate("/simulador-entrevistas")
@@ -1204,7 +1204,7 @@ export default function SimuladorEntrevistas() {
                       <VolumeX className="h-4 w-4" />
                     )}
                   </Button>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h2 className="font-semibold text-md leading-none">
                         {selectedSimulation.job_title}
@@ -1219,10 +1219,10 @@ export default function SimuladorEntrevistas() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground font-medium">
+                  <span className="hidden sm:inline text-xs text-muted-foreground font-medium">
                     Perguntas Respondidas:
                   </span>
-                  <Badge variant="secondary" className="px-2 py-0.5 font-bold">
+                  <Badge variant="secondary" className="shrink-0 whitespace-nowrap px-2 py-0.5 font-bold">
                     {getProgressCount()} / 20
                   </Badge>
                 </div>
@@ -1594,7 +1594,7 @@ export default function SimuladorEntrevistas() {
                       {/* Score circle gauge */}
                       <div className="relative h-36 w-36 flex items-center justify-center rounded-full border-4 border-muted">
                         <div className="text-center">
-                          <span className="text-4xl font-extrabold bg-gradient-to-br from-foreground to-muted-foreground">
+                          <span className="text-4xl font-extrabold text-foreground">
                             {selectedSimulation.feedback.score}
                           </span>
                           <span className="text-sm font-semibold text-muted-foreground block mt-0.5">

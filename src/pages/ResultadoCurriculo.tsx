@@ -266,8 +266,11 @@ ${analysis.name}`)
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        backgroundColor: '#030712',
+        backgroundColor: '#ffffff',
         onclone: (clonedDoc) => {
+          // html2canvas corta o texto pela metade quando há `truncate`
+          clonedDoc.querySelector('h1.truncate')?.classList.remove('truncate')
+
           const actionButtons = clonedDoc.querySelector('#action-buttons')
           if (actionButtons) (actionButtons as HTMLElement).style.display = 'none'
           
@@ -406,7 +409,7 @@ ${analysis.name}`)
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F7F7FC] flex items-center justify-center p-4">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-lg">Carregando análise...</p>
@@ -417,7 +420,7 @@ ${analysis.name}`)
 
   if (!analysis) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F7F7FC] flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="text-center p-6">
             <p className="text-lg mb-4">Análise não encontrada</p>
@@ -444,7 +447,7 @@ ${analysis.name}`)
 
   return (
      <div className="flex flex-col min-h-screen">
-      <div ref={analysisRef} className="max-w-4xl mx-auto p-4 space-y-6">
+      <div ref={analysisRef} className="w-full max-w-4xl mx-auto p-4 space-y-6">
         {/* Header com botão voltar e edição de título */}
         <div className="flex flex-col space-y-4 md:flex-row md:justify-between md:items-center md:space-y-0">
           <div className="flex items-center space-x-3">

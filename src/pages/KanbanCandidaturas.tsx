@@ -53,11 +53,11 @@ import { KanbanTable } from '@/components/kanban/KanbanTable'
 const statusConfig = {
   interested: { label: 'Interessado/Network', color: 'bg-gray-100 text-gray-800', icon: Eye },
   applied: { label: 'Candidatado', color: 'bg-blue-100 text-blue-800', icon: FileText },
-  test: { label: 'Teste', color: 'bg-purple-100 text-purple-800', icon: Target },
-  group_dynamics: { label: 'Dinâmica em Grupo', color: 'bg-indigo-100 text-indigo-800', icon: Users },
+  test: { label: 'Teste', color: 'bg-teal-100 text-teal-800', icon: Target },
+  group_dynamics: { label: 'Dinâmica em Grupo', color: 'bg-lime-100 text-lime-800', icon: Users },
   interview: { label: 'Entrevista', color: 'bg-yellow-100 text-yellow-800', icon: Users },
   cultural_fit: { label: 'Fit Cultural', color: 'bg-orange-100 text-orange-800', icon: Star },
-  resource: { label: 'Recurso', color: 'bg-cyan-100 text-cyan-800', icon: AlertCircle },
+  resource: { label: 'Recurso', color: 'bg-stone-200 text-stone-800', icon: AlertCircle },
   offer: { label: 'Proposta', color: 'bg-green-100 text-green-800', icon: CheckCircle },
   hired: { label: 'Contratado', color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle },
   rejected: { label: 'Reprovado/Feedback', color: 'bg-red-100 text-red-800', icon: AlertCircle }
@@ -371,7 +371,7 @@ export default function KanbanCandidaturas() {
                 Organize suas candidaturas e acompanhe seu progresso
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button 
                 variant="outline" 
                 onClick={() => setShowReminders(!showReminders)}

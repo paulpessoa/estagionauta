@@ -371,7 +371,7 @@ export default function CalculadoraRecessoPage() {
               <Card>
                 <CardContent className="flex flex-col items-center justify-center h-full py-12">
                   <Calculator className="h-16 w-16 text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">
+                  <h3 className="text-lg font-semibold mb-2 text-center">
                     Preencha os dados para calcular
                   </h3>
                   <p className="text-muted-foreground text-center">
@@ -457,7 +457,7 @@ export default function CalculadoraRecessoPage() {
               padding-bottom: 20px;
             }
             .header h1 {
-              color: #4f46e5;
+              color: #5B4AE4;
               margin: 0;
               font-size: 24px;
             }

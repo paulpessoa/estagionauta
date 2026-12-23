@@ -25,9 +25,6 @@ import RecessoDemo from '@/components/landing/RecessoDemo'
 import AgenciaDemo from '@/components/landing/AgenciaDemo'
 
 const SITE = 'https://www.estagionauta.com.br'
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap'
-
 const stepIcons: Record<Landing['slug'], [LucideIcon, LucideIcon, LucideIcon]> = {
   curriculo: [UserPlus, FileUp, ClipboardCheck],
   entrevista: [UserPlus, Target, MessageSquare],
@@ -67,12 +64,7 @@ export default function LandingTema() {
         <title>{landing.title}</title>
         <meta name="description" content={landing.description} />
         <link rel="canonical" href={SITE + landing.path} />
-        <link rel="stylesheet" href={FONTS} />
       </Helmet>
-      <style>{`
-        .landing { font-family: Inter, system-ui, sans-serif; }
-        .landing .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
-      `}</style>
 
       {/* herói: foto à direita no desktop, abaixo do título no celular */}
       <section aria-labelledby="titulo" className="relative isolate bg-[#EEEEF4]">

@@ -20,7 +20,6 @@ import {
   AlertCircle,
   LogIn,
   UserPlus,
-  Monitor,
   Zap,
   ChevronDown,
   Shield,
@@ -65,28 +64,28 @@ const NavLinks = ({
       >
         <Link
           to="/analises"
-          className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-1"
+          className="transition-colors text-muted-foreground hover:text-primary flex items-center gap-1"
           onClick={handleCurriculoIAClick}
         >
           Análise de Currículo
         </Link>
         <Link
           to="/simulador-entrevistas"
-          className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-1"
+          className="transition-colors text-muted-foreground hover:text-primary flex items-center gap-1"
           onClick={handleCurriculoIAClick}
         >
           Simulador
         </Link>
         <Link
           to="/candidaturas"
-          className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-1"
+          className="transition-colors text-muted-foreground hover:text-primary flex items-center gap-1"
           onClick={handleCurriculoIAClick}
         >
           Candidaturas
         </Link>
         <Link
           to="/agencias"
-          className="transition-colors hover:text-foreground/80 text-foreground/60 flex items-center gap-1"
+          className="transition-colors text-muted-foreground hover:text-primary flex items-center gap-1"
           onClick={onLinkClick}
         >
           Agências
@@ -125,7 +124,6 @@ const SmartActionButton = ({ mobile = false, onLinkClick }: { mobile?: boolean; 
       <>
         <div className="flex flex-col space-y-2 w-full">
           <Button
-            className="bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-bold shadow-lg hover:from-cyan-600 hover:to-purple-700 transition-all duration-300"
             asChild
           >
             <Link to="/login" onClick={onLinkClick}>
@@ -164,9 +162,8 @@ const SmartActionButton = ({ mobile = false, onLinkClick }: { mobile?: boolean; 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button className="bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-bold shadow-lg hover:from-cyan-600 hover:to-purple-700 transition-all duration-300 transform hover: border border-cyan-300/30">
-            <Monitor className="mr-2 h-4 w-4" />
-            Começar Agora
+          <Button>
+            Começar agora
             <ChevronDown className="ml-1 h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -219,12 +216,12 @@ export function Header() {
 
   if (isLoading) {
     return (
-      <header className="fixed top-0 left-0 w-full z-50 border-b border-border/40 bg-white/30 dark:bg-black/20 backdrop-blur-lg supports-[backdrop-filter]:bg-background/40 shadow-lg">
-        <div className="container flex h-16 items-center justify-between px-4">
+      <header className="fixed top-0 left-0 w-full z-50 border-b border-border bg-white/90 backdrop-blur-md">
+        <div className="container flex h-14 items-center justify-between px-4">
           <div className="flex items-center space-x-4">
             <Link to="/" className="flex items-center space-x-2">
               <img src="/logo.png" alt="Estagionauta" className="h-9 w-auto" />
-              <span className="hidden font-bold sm:inline-block text-lg">
+              <span className="font-display text-lg font-bold">
                 Estagionauta
               </span>
             </Link>
@@ -239,12 +236,12 @@ export function Header() {
 
   if (!user || !profile) {
     return (
-      <header className="fixed w-full z-50 border-b border-border/40 bg-white/30 dark:bg-black/20 backdrop-blur-lg supports-[backdrop-filter]:bg-background/40 shadow-lg">
-        <div className="container flex h-16 items-center justify-between px-4">
+      <header className="fixed top-0 left-0 w-full z-50 border-b border-border bg-white/90 backdrop-blur-md">
+        <div className="container flex h-14 items-center justify-between px-4">
           <div className="flex items-center space-x-4">
             <Link to="/" className="flex items-center space-x-2">
               <img src="/logo.png" alt="Estagionauta" className="h-8 w-auto" />
-              <span className="hidden font-bold sm:inline-block text-lg">
+              <span className="font-display text-lg font-bold">
                 Estagionauta
               </span>
             </Link>
@@ -300,12 +297,12 @@ export function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 border-b border-border/40 bg-white/30 dark:bg-black/20 backdrop-blur-lg supports-[backdrop-filter]:bg-background/40 shadow-lg">
+    <header className="fixed top-0 left-0 w-full z-50 border-b border-border bg-white/90 backdrop-blur-md">
       <div className="container flex h-14 items-center justify-between px-4">
         <div className="flex items-center space-x-4">
           <Link to="/" className="flex items-center space-x-2">
             <img src="/logo.png" alt="Estagionauta" className="h-9 w-auto" />
-            <span className="hidden font-bold sm:inline-block text-lg">
+            <span className="font-display text-lg font-bold">
               Estagionauta
             </span>
           </Link>

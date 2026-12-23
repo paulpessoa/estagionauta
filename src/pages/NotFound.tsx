@@ -20,7 +20,7 @@ import { toast } from "sonner"
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-[#F7F7FC] dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <div className="container mx-auto py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <div className="mb-8">
@@ -49,7 +49,7 @@ export default function NotFound() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Button variant="outline" asChild className="h-auto p-4">
+                <Button variant="outline" asChild className="h-auto rounded-2xl p-4">
                   <Link
                     to="/analises/new"
                     className="flex flex-col items-center space-y-2"
@@ -61,19 +61,19 @@ export default function NotFound() {
                   </Link>
                 </Button>
 
-                <Button variant="outline" asChild className="h-auto p-4">
+                <Button variant="outline" asChild className="h-auto rounded-2xl p-4">
                   <Link
                     to="/agencias"
                     className="flex flex-col items-center space-y-2"
                   >
-                    <div className="h-8 w-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
-                      <MapPin className="h-4 w-4 text-green-600 dark:text-green-400" />
+                    <div className="h-8 w-8 bg-brand-100 dark:bg-brand-900 rounded-full flex items-center justify-center">
+                      <MapPin className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     </div>
                     <span className="font-medium">Mapa de Agências</span>
                   </Link>
                 </Button>
 
-                <Button variant="outline" asChild className="h-auto p-4">
+                <Button variant="outline" asChild className="h-auto rounded-2xl p-4">
                   <Link
                     to="/calculadora"
                     className="flex flex-col items-center space-y-2"
@@ -85,15 +85,15 @@ export default function NotFound() {
                   </Link>
                 </Button>
 
-                <Button variant="outline" asChild className="h-auto p-4">
+                <Button variant="outline" asChild className="h-auto rounded-2xl p-4">
                   <a
                     href="https://menvo.com.br"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col items-center space-y-2"
                   >
-                    <div className="h-8 w-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
-                      <Users className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    <div className="h-8 w-8 bg-brand-100 dark:bg-brand-900 rounded-full flex items-center justify-center">
+                      <Users className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     </div>
                     <span className="font-medium">Encontrar Mentores</span>
                   </a>
