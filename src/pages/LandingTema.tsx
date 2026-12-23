@@ -1,12 +1,28 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { ClipboardCheck, FileUp, MessageSquare, Plus, Target, UserPlus, type LucideIcon } from 'lucide-react'
+import {
+  Banknote,
+  Building2,
+  CalendarCheck,
+  CalendarDays,
+  ClipboardCheck,
+  FileUp,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Plus,
+  Target,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react'
 import { landings, PACKS, type Landing } from '@/data/landings'
 import { ANALYTICS_READY, setTheme, trackEvent } from '@/lib/campaign'
 import Cta, { focusRing } from '@/components/landing/Cta'
 import CurriculoDemo from '@/components/landing/CurriculoDemo'
 import EntrevistaDemo from '@/components/landing/EntrevistaDemo'
+import RecessoDemo from '@/components/landing/RecessoDemo'
+import AgenciaDemo from '@/components/landing/AgenciaDemo'
 
 const SITE = 'https://www.estagionauta.com.br'
 const FONTS =
@@ -15,7 +31,11 @@ const FONTS =
 const stepIcons: Record<Landing['slug'], [LucideIcon, LucideIcon, LucideIcon]> = {
   curriculo: [UserPlus, FileUp, ClipboardCheck],
   entrevista: [UserPlus, Target, MessageSquare],
+  recesso: [CalendarDays, Banknote, CalendarCheck],
+  agencias: [MapPin, Building2, Phone],
 }
+
+const demos = { curriculo: CurriculoDemo, entrevista: EntrevistaDemo, recesso: RecessoDemo, agencias: AgenciaDemo }
 
 /** Counts the visit once, even when the cookies are only accepted after the page opened. */
 function useVisit(slug: string) {
@@ -38,7 +58,7 @@ export default function LandingTema() {
   const landing = landings.find((l) => l.path === pathname.replace(/\/$/, '')) ?? landings[0]
   useVisit(landing.slug)
 
-  const Demo = landing.slug === 'curriculo' ? CurriculoDemo : EntrevistaDemo
+  const Demo = demos[landing.slug]
   const photo = `/landing/hero-${landing.slug}.webp`
 
   return (
@@ -77,7 +97,9 @@ export default function LandingTema() {
             </p>
             <div className="mt-7">
               <Cta landing={landing} className="w-full sm:w-auto" />
-              <p className="mt-3 text-[0.95rem] text-[#44446A]">5 créditos grátis no cadastro, sem cartão.</p>
+              <p className="mt-3 text-[0.95rem] text-[#44446A]">
+                {landing.open ? 'Grátis e sem cadastro.' : '5 créditos grátis no cadastro, sem cartão.'}
+              </p>
             </div>
           </div>
         </div>
@@ -121,10 +143,14 @@ export default function LandingTema() {
         <section aria-labelledby="preco" className="bg-[#5B4AE4] px-5 py-16 text-white lg:px-8 lg:py-24">
           <div className="mx-auto max-w-5xl">
             <h2 id="preco" className="font-display text-[2.8rem] font-bold leading-[0.98] tracking-[-0.04em] lg:text-[5rem]">
-              5 créditos grátis
+              {landing.open ? 'Grátis, sem cadastro' : '5 créditos grátis'}
             </h2>
-            <p className="mt-4 text-[1.2rem]">No cadastro, sem cartão. {landing.cost}</p>
-            <p className="mt-2 max-w-[52ch] text-white/90">{PACKS} Créditos comprados valem por 2 meses.</p>
+            <p className="mt-4 max-w-[52ch] text-[1.2rem]">
+              {landing.open ? landing.cost : `No cadastro, sem cartão. ${landing.cost}`}
+            </p>
+            {!landing.open && (
+              <p className="mt-2 max-w-[52ch] text-white/90">{PACKS} Créditos comprados valem por 2 meses.</p>
+            )}
             <Cta landing={landing} light className="mt-8 w-full sm:w-auto" />
           </div>
         </section>

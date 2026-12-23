@@ -112,6 +112,8 @@ export const routes = [
   { path: "/", component: HomePage },
   { path: "/estagio/curriculo", component: LandingTema },
   { path: "/estagio/entrevista", component: LandingTema },
+  { path: "/estagio/recesso", component: LandingTema },
+  { path: "/estagio/agencias", component: LandingTema },
   { path: "/dashboard", component: ProtectedDashboard },
   { path: "/login", component: Login },
   { path: "/esqueci-senha", component: EsqueciSenha },
