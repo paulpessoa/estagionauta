@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Button } from '../ui/button'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ShieldCheck, Settings, Cookie } from 'lucide-react'
 import { Switch } from '../ui/switch'
+import { ANALYTICS_READY } from '@/lib/campaign'
 
 // Declaracoes globais de tipos do TypeScript para trackers
 declare global {
@@ -53,7 +54,11 @@ const initClarity = () => {
   }
 }
 
+const announceAnalytics = () => window.dispatchEvent(new Event(ANALYTICS_READY))
+
 export function CookieConsent() {
+  // Landing pages have a fixed CTA at the bottom on phones: the banner sits above it
+  const onLanding = useLocation().pathname.startsWith('/estagio/')
   const [showBanner, setShowBanner] = useState(false)
   const [isCustomizing, setIsCustomizing] = useState(false)
   const [preferences, setPreferences] = useState({
@@ -89,6 +94,7 @@ export function CookieConsent() {
         // Se houver algum erro de parse de versoes anteriores, solicita consentimento novamente
         setShowBanner(true)
       }
+      announceAnalytics()
     } else {
       setShowBanner(true)
     }
@@ -102,6 +108,7 @@ export function CookieConsent() {
     if (import.meta.env.PROD) {
       initClarity()
     }
+    announceAnalytics()
   }
 
   const handleReject = () => {
@@ -119,12 +126,13 @@ export function CookieConsent() {
     if (preferences.clarity && import.meta.env.PROD) {
       initClarity()
     }
+    announceAnalytics()
   }
 
   if (!showBanner) return null
 
   return (
-    <div className="fixed bottom-2 left-2 right-2 max-h-[85dvh] overflow-y-auto md:left-auto md:right-6 md:bottom-6 md:w-[480px] bg-background/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-3 md:p-6 z-[100] animate-in fade-in slide-in-from-bottom-8 duration-300">
+    <div className={`fixed ${onLanding ? 'bottom-[5.75rem]' : 'bottom-2'} left-2 right-2 max-h-[85dvh] overflow-y-auto md:left-auto md:right-6 md:bottom-6 md:w-[480px] bg-background/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-3 md:p-6 z-[100] animate-in fade-in slide-in-from-bottom-8 duration-300`}>
       <div className="flex gap-4">
         <div className="hidden md:flex h-10 w-10 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 items-center justify-center rounded-xl flex-shrink-0 mt-0.5">
           <Cookie className="h-5 w-5" />

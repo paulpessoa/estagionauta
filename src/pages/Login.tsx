@@ -10,19 +10,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { Mail, Lock, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { safeRedirect, savePendingAuth } from '@/lib/redirect'
 import { useEffect } from 'react'
-
-/** Accepts only in-app paths, to avoid open redirects through ?redirect= */
-function safeRedirect(target: string | null): string {
-  if (!target || !target.startsWith('/') || target.startsWith('/login')) return '/'
-  try {
-    const url = new URL(target, window.location.origin)
-    if (url.origin !== window.location.origin || url.pathname.startsWith('//')) return '/'
-    return url.pathname + url.search + url.hash
-  } catch {
-    return '/'
-  }
-}
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -72,6 +61,7 @@ export default function Login() {
   }
 
   const handleSocialLogin = async (provider: 'google' | 'linkedin_oidc') => {
+    savePendingAuth(redirectTarget, true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -215,7 +205,7 @@ export default function Login() {
             </Link>
             <p className="text-sm text-muted-foreground">
               Não tem uma conta?{' '}
-              <Link to="/cadastro" className="text-primary hover:underline">
+              <Link to={redirectTarget === '/' ? '/cadastro' : `/cadastro?redirect=${encodeURIComponent(redirectTarget)}`} className="text-primary hover:underline">
                 Cadastre-se
               </Link>
             </p>

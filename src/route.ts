@@ -4,6 +4,7 @@ import React from "react"
 import { Navigate, useParams } from "react-router-dom"
 
 const HomePage = lazy(() => import("./pages/Index"))
+const LandingTema = lazy(() => import("./pages/LandingTema"))
 const Admin = lazy(() => import("./pages/Admin"))
 const Agencias = lazy(() => import("./pages/Agencias"))
 const Analisecurriculo = lazy(() => import("./pages/Analisecurriculo"))
@@ -109,6 +110,8 @@ const RedirectToExemplo = () => React.createElement(Navigate, { to: "/analise/ex
 
 export const routes = [
   { path: "/", component: HomePage },
+  { path: "/estagio/curriculo", component: LandingTema },
+  { path: "/estagio/entrevista", component: LandingTema },
   { path: "/dashboard", component: ProtectedDashboard },
   { path: "/login", component: Login },
   { path: "/esqueci-senha", component: EsqueciSenha },
