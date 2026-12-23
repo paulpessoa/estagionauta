@@ -21,6 +21,11 @@ app.post('/analyze', authMiddleware, zValidator('json', analyzeSchema), async (c
   const user = c.get('user');
   const { resumeText, jobDescription, currentSituation, mentorshipQuestions } = c.req.valid('json');
 
+  // Versões antigas do site mandavam o PDF em base64, que a IA não lê: recusa antes de cobrar
+  if (/^(JVBERi0|%PDF-)/.test(resumeText.trimStart())) {
+    return c.json({ error: 'Atualize a página e envie o currículo de novo. Nenhum crédito foi cobrado.' }, 400);
+  }
+
   try {
     // 0. Fetch custom keys
     const keys = await getUserDecryptedKeys(user.id);

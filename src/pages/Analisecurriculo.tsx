@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/integrations/supabase/client"
 import { useAuth } from "@/hooks/useAuth"
+import { extractPdfText } from "@/lib/pdfText"
 import { useCredits } from "@/hooks/useCredits"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,21 +60,6 @@ export default function AnalyseCurriculoPage() {
   const { user, profile } = useAuth()
   const { credits, hasEnoughCredits, refresh } = useCredits()
 
-  // Função para converter arquivo em base64
-  const convertFileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => {
-        const base64String = reader.result as string
-        // Remove o prefixo "data:application/pdf;base64," do resultado
-        const base64 = base64String.split(",")[1]
-        resolve(base64)
-      }
-      reader.onerror = reject
-      reader.readAsDataURL(file)
-    })
-  }
-
   const handleFormComplete = async (formData: ResumeFormData) => {
     const missingFields = []
     if (!formData.course) missingFields.push("Curso")
@@ -103,8 +89,8 @@ export default function AnalyseCurriculoPage() {
         return
       }
 
-      // Convert PDF to base64
-      const base64 = await convertFileToBase64(formData.resumeFile)
+      // Falha aqui (senha, PDF só com imagem) interrompe antes de chamar a API e cobrar
+      const resumeText = await extractPdfText(formData.resumeFile)
 
       // Prepare current situation description
       const currentSituation = [
@@ -130,14 +116,14 @@ export default function AnalyseCurriculoPage() {
         : ""
 
       console.log("Calling Backend API with data:", {
-        hasResumeText: !!base64,
+        resumeTextLen: resumeText.length,
         jobDescriptionLen: jobDescription.length,
         currentSituationLen: currentSituation.length
       })
 
       // Call Backend API
       const data = await apiClient.post<any>("/api/analysis/analyze", {
-        resumeText: base64,
+        resumeText,
         jobDescription: jobDescription || undefined,
         currentSituation: currentSituation || undefined,
         mentorshipQuestions: formData.mentorshipTopics || undefined
