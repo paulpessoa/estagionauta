@@ -11,7 +11,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { Mail, Lock, User, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { trackEvent } from '@/lib/campaign'
+import { trackSignup } from '@/lib/campaign'
+import { safeRedirect, savePendingAuth } from '@/lib/redirect'
 
 export default function Cadastro() {
   const [fullName, setFullName] = useState('')
@@ -24,15 +25,17 @@ export default function Cadastro() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const referralCode = searchParams.get('ref') || ''
+  const redirectTarget = safeRedirect(searchParams.get('redirect'))
+  const redirectQuery = redirectTarget === '/' ? '' : `redirect=${encodeURIComponent(redirectTarget)}`
   const { toast } = useToast()
   const { user } = useAuth()
 
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      navigate('/')
+      navigate(redirectTarget, { replace: true })
     }
-  }, [user, navigate])
+  }, [user, navigate, redirectTarget])
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -57,6 +60,7 @@ export default function Cadastro() {
       return
     }
 
+    savePendingAuth(redirectTarget)
     try {
       const { error } = await supabase.auth.signUp({
         email,
@@ -73,8 +77,8 @@ export default function Cadastro() {
       if (error) {
         setError(error.message)
       } else {
-        trackEvent('cadastro_concluido')
-        navigate('/login?registered=true')
+        trackSignup()
+        navigate(`/login?registered=true${redirectQuery && `&${redirectQuery}`}`)
       }
     } catch (error) {
       setError('Erro inesperado. Tente novamente.')
@@ -84,6 +88,7 @@ export default function Cadastro() {
   }
 
   const handleSocialLogin = async (provider: 'google' | 'linkedin_oidc') => {
+    savePendingAuth(redirectTarget, true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -271,7 +276,7 @@ export default function Cadastro() {
           <div className="text-center">
             <p className="text-sm text-muted-foreground">
               Já tem uma conta?{' '}
-              <Link to="/login" className="text-primary hover:underline">
+              <Link to={redirectQuery ? `/login?${redirectQuery}` : '/login'} className="text-primary hover:underline">
                 Entrar
               </Link>
             </p>

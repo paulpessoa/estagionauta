@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/estagio/curriculo", "destination": "/estagio/curriculo/index.html" },
+    { "source": "/estagio/entrevista", "destination": "/estagio/entrevista/index.html" },
+    { "source": "/estagio/recesso", "destination": "/estagio/recesso/index.html" },
+    { "source": "/estagio/agencias", "destination": "/estagio/agencias/index.html" },
     {
       "source": "/(dashboard|login|esqueci-senha|redefinir-senha|cadastro|cadastro-agencia|admin|analises|email-logs|agencias|calculadora|simulador-entrevistas|candidaturas|precos|comprar-creditos|configuracoes|perfil|creditos|minhas-analises|analise-curriculo|resultado-curriculo-exemplo|sucesso|convide-amigos|recompensas|privacy-policy|termos-de-uso|status|feedback)",
       "destination": "/"

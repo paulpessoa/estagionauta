@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { Header } from './components/layout/Header';
@@ -6,14 +6,15 @@ import { Footer } from './components/Footer';
 import { Toaster } from './components/ui/sonner';
 import { ThemeProvider } from './components/theme-provider';
 import { routes } from './route';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import ReviewModal from './components/modals/ReviewModal'
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster as ToasterShadcn } from './components/ui/toaster';
 import { CookieConsent } from './components/layout/CookieConsent';
 import RoverDrawer from './components/rover/RoverDrawer';
-import { useCampaign } from './lib/campaign';
+import { finishPendingAuth, useCampaign } from './lib/campaign';
+import { landings } from './data/landings';
 import BackendWakeup from './components/layout/BackendWakeup';
 
 const queryClient = new QueryClient();
@@ -24,11 +25,24 @@ import { BrainCircuit } from 'lucide-react';
 function AppLayout() {
   const { user } = useAuth();
   useCampaign(user?.id);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // Landing pages are full screen, without the app header, footer and assistant
+  const isLanding = landings.some((l) => l.path === pathname.replace(/\/$/, ''));
+
+  useEffect(() => {
+    if (!user) return;
+    const target = finishPendingAuth(user.created_at);
+    // Only OAuth and e-mail links land on "/"; anywhere else the page already handled it
+    if (target && target !== '/' && window.location.pathname === '/') {
+      navigate(target, { replace: true });
+    }
+  }, [user, navigate]);
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
-      <main className="flex-grow pt-14">
+      {!isLanding && <Header />}
+      <main className={isLanding ? 'flex-grow' : 'flex-grow pt-14'}>
         <Suspense fallback={
           <div className="flex items-center justify-center min-h-[60vh] bg-background">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -41,12 +55,12 @@ function AppLayout() {
           </Routes>
         </Suspense>
       </main>
-      <Footer />
+      {!isLanding && <Footer />}
       {/* <ReviewModal /> */}
       <CookieConsent />
 
       {/* Floating Rover Widget - Only visible for authenticated users */}
-      {user && <RoverDrawer />}
+      {user && !isLanding && <RoverDrawer />}
 
 
       {/* Custom keyframe animation for shadow pulsing */}
