@@ -21,6 +21,7 @@ import { Calendar, Calculator, DollarSign, Download, Info, Sparkles, Loader2 } f
 import { apiClient } from "@/lib/apiClient"
 import { useAuth } from "@/hooks/useAuth"
 import { useCredits } from "@/hooks/useCredits"
+import { localToday, monthsOfInternship } from "@/lib/recess"
 import { toast } from "sonner"
 
 export default function CalculadoraRecessoPage() {
@@ -47,13 +48,7 @@ export default function CalculadoraRecessoPage() {
   const calculateRecesso = () => {
     if (!formData.startDate || !formData.salario) return
 
-    const start = new Date(formData.startDate)
-    const end = formData.endDate ? new Date(formData.endDate) : new Date()
-
-    // Calculate months worked
-    const monthsWorked =
-      (end.getFullYear() - start.getFullYear()) * 12 +
-      (end.getMonth() - start.getMonth())
+    const monthsWorked = monthsOfInternship(formData.startDate, formData.endDate || localToday())
 
     // For every 12 months, student gets 30 days of recess
     const diasRecesso = Math.floor((monthsWorked / 12) * 30)
@@ -291,7 +286,7 @@ export default function CalculadoraRecessoPage() {
                       </ul>
                       <p><strong>Aplicado ao seu caso:</strong></p>
                       <ul className="list-disc pl-5 space-y-1">
-                        <li>Meses contabilizados: {result.mesesTrabalhados} meses.</li>
+                        <li>Meses contabilizados: {result.mesesTrabalhados} meses (sobra de 15 dias ou mais conta como um mês).</li>
                         <li>Valor diário calculado: R$ {(parseFloat(formData.salario) / 30).toFixed(2)}.</li>
                       </ul>
                     </div>
@@ -430,7 +425,7 @@ export default function CalculadoraRecessoPage() {
     const start = formData.startDate
     const end = formData.endDate
       ? formData.endDate
-      : new Date().toISOString().split("T")[0]
+      : localToday()
     const message = `Meu cálculo de recesso:\nInício: ${start}\nFim: ${end}\nDias de recesso: ${result.diasRecesso}\nValor: R$ ${result.valorRecesso.toFixed(2)}`
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, "_blank")
