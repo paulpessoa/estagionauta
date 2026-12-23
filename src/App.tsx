@@ -68,15 +68,15 @@ function AppLayout() {
         @keyframes pulse-shadow {
           0% {
             transform: scale(0.95);
-            box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7);
+            box-shadow: 0 0 0 0 rgba(91, 74, 228, 0.7);
           }
           70% {
             transform: scale(1);
-            box-shadow: 0 0 0 15px rgba(124, 58, 237, 0);
+            box-shadow: 0 0 0 15px rgba(91, 74, 228, 0);
           }
           100% {
             transform: scale(0.95);
-            box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
+            box-shadow: 0 0 0 0 rgba(91, 74, 228, 0);
           }
         }
       `}</style>

@@ -553,7 +553,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex flex-col md:flex-row pt-16">
+    <div className="min-h-screen bg-[#F7F7FC] dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex flex-col md:flex-row pt-16">
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 md:min-h-[calc(100vh-4rem)] flex-shrink-0">
         <div className="p-4 md:p-6">

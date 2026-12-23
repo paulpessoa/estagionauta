@@ -1,427 +1,158 @@
-import { Link } from "react-router-dom"
-import { Button } from "@/components/ui/button"
-import { Helmet } from "react-helmet-async"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card"
-import {
-  ArrowRight,
-  Brain,
-  MapPin,
-  Calculator,
-  Star,
-  Zap,
-  BotMessageSquare,
-  BotIcon,
-  FileScan,
-  ScanText,
-} from "lucide-react"
-import { AuthRequiredModal } from "@/components/AuthRequiredModal"
-import { useAuth } from "@/hooks/useAuth"
-import { useState } from "react"
+import { useState, type MouseEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
+import { Bot, Calculator, ChevronRight, KanbanSquare, MapPin, type LucideIcon } from 'lucide-react'
+import { AuthRequiredModal } from '@/components/AuthRequiredModal'
+import { Button } from '@/components/ui/button'
+import CurriculoDemo from '@/components/landing/CurriculoDemo'
+import EntrevistaDemo from '@/components/landing/EntrevistaDemo'
+import { useAuth } from '@/hooks/useAuth'
+import { PACKS } from '@/data/landings'
+
+const tools: { icon: LucideIcon; name: string; line: string; to: string; gated?: boolean; rover?: boolean }[] = [
+  { icon: MapPin, name: 'Agências de estágio', line: 'Procure por cidade e fale direto.', to: '/agencias' },
+  { icon: Calculator, name: 'Calculadora de recesso', line: 'Estime seus dias e o valor.', to: '/calculadora' },
+  { icon: KanbanSquare, name: 'Minhas candidaturas', line: 'Acompanhe cada vaga num quadro.', to: '/candidaturas', gated: true },
+  { icon: Bot, name: 'Rover, o assistente', line: 'Tire dúvidas sobre a Lei do Estágio.', to: '#', gated: true, rover: true },
+]
+
+const heading = 'font-display text-[2rem] font-bold leading-tight tracking-[-0.03em] lg:text-[3rem]'
 
 export default function HomePage() {
   const { user } = useAuth()
   const [showAuthModal, setShowAuthModal] = useState(false)
 
-  const handleAuthGatedClick = (e: React.MouseEvent) => {
-    if (!user) {
-      e.preventDefault()
-      setShowAuthModal(true)
-    }
-  }
+  // Visitors go through signup and come back to the tool
+  const toolPath = (path: string) => (user ? path : `/cadastro?redirect=${encodeURIComponent(path)}`)
 
-  const handleRoverClick = (e: React.MouseEvent) => {
-    if (!user) {
-      e.preventDefault()
+  const handleToolClick = (tool: (typeof tools)[number]) => (event: MouseEvent) => {
+    if (tool.gated && !user) {
+      event.preventDefault()
       setShowAuthModal(true)
-    } else {
-      e.preventDefault()
-      window.dispatchEvent(new CustomEvent("open-rover"))
+    } else if (tool.rover) {
+      event.preventDefault()
+      window.dispatchEvent(new CustomEvent('open-rover'))
     }
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col overflow-x-clip">
       <Helmet>
         <title>Estagionauta | Conquiste Seu Estágio Ideal com IA</title>
         <meta
           name="description"
-          content="Analise seu currículo com inteligência artificial, explore o mapa de agências de estágio e utilize ferramentas avançadas para impulsionar sua carreira profissional."
+          content="Analise seu currículo com inteligência artificial, treine a entrevista, procure agências de estágio e calcule seu recesso."
         />
         <link rel="canonical" href="https://www.estagionauta.com.br/" />
       </Helmet>
 
-      {/* Hero Section */}
-      <section className="relative py-24 px-4 bg-gradient-to-br from-blue-600 via-purple-600 to-purple-700 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="relative max-w-6xl mx-auto text-center space-y-14">
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-            Sua <span className="text-yellow-300">missão</span> rumo ao
-            <br />
-            <span className="bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
-              estágio ideal
-            </span>
-          </h1>
+      <section aria-labelledby="titulo" className="relative isolate bg-[#EEEEF4]">
+        <div className="absolute inset-0 -z-10 hidden lg:block">
+          <img src="/landing/hero-curriculo.webp" alt="" className="h-full w-full object-cover object-right" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#EEEEF4_0%,rgba(238,238,244,0.9)_36%,rgba(238,238,244,0)_64%)]" />
+        </div>
+        <div className="mx-auto max-w-6xl px-5 pt-10 lg:min-h-[600px] lg:px-8 lg:py-28">
+          <div className="max-w-[580px]">
+            <h1
+              id="titulo"
+              className="text-balance font-display text-[2.6rem] font-bold leading-[1] tracking-[-0.035em] sm:text-[3.4rem] lg:text-[4.4rem]"
+            >
+              Sua missão rumo ao estágio ideal
+            </h1>
+            <p className="mt-5 max-w-[34ch] text-[1.15rem] leading-snug text-muted-foreground lg:text-[1.3rem]">
+              Revise o currículo, treine a entrevista e saiba onde procurar.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" className="h-14" asChild>
+                <Link to={toolPath('/analises/new')}>Analisar meu currículo</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="h-14" asChild>
+                <Link to="/analise/exemplo">Ver um exemplo</Link>
+              </Button>
+            </div>
+            {!user && (
+              <p className="mt-3 text-[0.95rem] text-muted-foreground">5 créditos grátis no cadastro, sem cartão.</p>
+            )}
+          </div>
+        </div>
+        <img
+          src="/landing/hero-curriculo.webp"
+          alt="Mesa de estudante com folhas, marca-texto e uma caneca índigo"
+          className="mt-8 aspect-[5/4] w-full object-cover object-right sm:aspect-[16/10] lg:hidden"
+        />
+      </section>
 
-          <p className="text-xl md:text-2xl text-blue-100 max-w-3xl mx-auto">
-            Analise seu currículo com IA, explore oportunidades de estágio e
-            aprimore suas habilidades para conquistar o mercado de trabalho.
+      <section aria-labelledby="curriculo" className="bg-brand-950 px-5 py-16 text-white lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="curriculo" className={heading}>
+            Nota e o que ajustar no currículo
+          </h2>
+          <p className="mb-8 mt-2 text-brand-200 lg:mb-12">Exemplo com dados fictícios.</p>
+          <CurriculoDemo />
+          <Button size="lg" variant="outline" className="mt-10 border-0 text-brand-800" asChild>
+            <Link to={toolPath('/analises/new')}>Analisar meu currículo</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section aria-labelledby="entrevista" className="bg-[#F7F7FC] px-5 py-16 lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="entrevista" className={heading}>
+            Treine a entrevista antes do dia
+          </h2>
+          <p className="mb-8 mt-2 text-muted-foreground lg:mb-12">Por texto ou voz. Exemplo com dados fictícios.</p>
+          <EntrevistaDemo />
+          <Button size="lg" className="mt-10" asChild>
+            <Link to={toolPath('/simulador-entrevistas')}>Treinar entrevista</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section aria-labelledby="ferramentas" className="mx-auto w-full max-w-3xl px-5 py-16 lg:py-24">
+        <h2 id="ferramentas" className={heading}>
+          E o resto da missão
+        </h2>
+        <ul className="mt-8 divide-y border-y">
+          {tools.map((tool) => (
+            <li key={tool.name}>
+              <Link
+                to={tool.to}
+                onClick={handleToolClick(tool)}
+                className="group flex items-center gap-4 rounded-lg py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-800">
+                  <tool.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[1.3rem] font-semibold leading-tight">{tool.name}</span>
+                  <span className="block text-muted-foreground">{tool.line}</span>
+                </span>
+                <ChevronRight
+                  className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="preco" className="bg-primary px-5 py-16 text-white lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 id="preco" className="font-display text-[2.8rem] font-bold leading-[0.98] tracking-[-0.04em] lg:text-[5rem]">
+            5 créditos grátis
+          </h2>
+          <p className="mt-4 max-w-[52ch] text-[1.2rem]">
+            No cadastro, sem cartão. Uma análise usa 3 créditos e uma simulação usa 1.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-            <Button
-              size="lg"
-              className="bg-white text-blue-600 hover:bg-gray-100 font-semibold"
-              asChild
-            >
-              <Link to="/analises/new" onClick={handleAuthGatedClick}>
-                <FileScan className="mr-2 h-5 w-5" />
-                Analisar Currículo com IA
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              className="border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 font-semibold transition-colors opacity-70"
-              asChild
-            >
-              <Link to="/analise/exemplo">
-                <ScanText className="mr-2 h-5 w-5" />
-                Exemplo Currículo Revisado IA
-              </Link>
-            </Button>
-          </div>
-
-        </div>
-
-        {/* Floating elements */}
-        <div className="absolute top-20 left-10 animate-float">
-          <div className="w-20 h-20 bg-white/10 rounded-full"></div>
-        </div>
-        <div
-          className="absolute bottom-20 right-10 animate-float"
-          style={{ animationDelay: "2s" }}
-        >
-          <div className="w-16 h-16 bg-yellow-300/20 rounded-full"></div>
+          <p className="mt-2 max-w-[52ch] text-white/90">{PACKS} Créditos comprados valem por 2 meses.</p>
+          <Button size="lg" variant="outline" className="mt-8 h-14 border-0 text-brand-800" asChild>
+            <Link to={user ? '/precos' : '/cadastro'}>{user ? 'Ver preços' : 'Criar conta grátis'}</Link>
+          </Button>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="py-20 px-4 bg-gray-50 dark:bg-gray-900">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white">
-              Serviços essenciais para sua carreira
-            </h2>
-            <p className="text-xl text-slate-800 dark:text-slate-200 max-w-2xl mx-auto">
-              Ferramentas criadas especialmente para universitários que querem
-              se destacar no mercado de trabalho
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Análise de Currículo */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-pink-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-pink-400/10 to-purple-400/10 group-hover:from-pink-400/20 group-hover:to-purple-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-pink-100 dark:bg-pink-900 rounded-lg flex items-center justify-center mb-4">
-                  <Brain className="h-6 w-6 text-pink-500" />
-                </div>
-                <CardTitle className="text-xl text-pink-600 dark:text-pink-400">
-                  Análise de Currículo com IA
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Receba uma avaliação completa do seu currículo
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Análise em 7 critérios diferentes
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Sugestões personalizadas de melhoria
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Comparação com padrões do mercado
-                  </li>
-                </ul>
-                <Button
-                  className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 text-white font-bold shadow-lg hover:from-pink-600 hover:to-blue-600"
-                  asChild
-                >
-                  <Link to="/analises/new" onClick={handleAuthGatedClick}>
-                    Analisar Currículo com IA
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Mapa de Agências */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-blue-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 to-purple-400/10 group-hover:from-blue-400/20 group-hover:to-purple-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mb-4">
-                  <MapPin className="h-6 w-6 text-blue-600" />
-                </div>
-                <CardTitle className="text-xl text-blue-700 dark:text-blue-400">
-                  Mapa de Agências
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Descubra agências de estágio na sua região
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Contato e site de cada agência
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Informações detalhadas das agências
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Filtros por área e localização
-                  </li>
-                </ul>
-                <Button
-                  className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white font-bold shadow-lg hover:from-blue-600 hover:to-pink-600"
-                  asChild
-                >
-                  <Link to="/agencias">
-                    Explorar Mapa
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Calculadora de Recesso */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-purple-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-400/10 to-pink-400/10 group-hover:from-purple-400/20 group-hover:to-pink-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mb-4">
-                  <Calculator className="h-6 w-6 text-purple-600" />
-                </div>
-                <CardTitle className="text-xl text-purple-700 dark:text-purple-400">
-                  Calculadora de Recesso de Estágio
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Calcule seus dias de recesso e o valor a receber
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Cálculo automático e preciso
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Baseado na legislação atual
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Exportar resultado em PDF
-                  </li>
-                </ul>
-                <Button
-                  variant="outline"
-                  className="w-full border-purple-400 text-purple-700 dark:text-purple-400 font-bold"
-                  asChild
-                >
-                  <Link to="/calculadora">
-                    Calcular Recesso
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Simulador de Entrevistas */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-yellow-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-yellow-200/10 to-pink-400/10 group-hover:from-yellow-200/20 group-hover:to-pink-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center mb-4">
-                  <BotMessageSquare className="h-6 w-6 text-yellow-500" />
-                </div>
-                <CardTitle className="text-xl text-yellow-600 dark:text-yellow-400">
-                  Simulador de Entrevistas
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Pratique entrevistas com IA e receba feedback personalizado
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Diversas áreas de atuação
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Resposta por texto ou voz
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Relatório detalhado de pontos fortes e fracos
-                  </li>
-                </ul>
-                <Button
-                  className="w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-white font-bold shadow-lg"
-                  asChild
-                >
-                  <Link
-                    to="/simulador-entrevistas"
-                    onClick={handleAuthGatedClick}
-                  >
-                    Simular Entrevista
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Rastreador de Candidaturas */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-indigo-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/10 to-blue-400/10 group-hover:from-indigo-400/20 group-hover:to-blue-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-indigo-100 dark:bg-indigo-900 rounded-lg flex items-center justify-center mb-4">
-                  <BotMessageSquare className="h-6 w-6 text-indigo-600" />
-                </div>
-                <CardTitle className="text-xl text-indigo-700 dark:text-indigo-400">
-                  Minhas Candidaturas
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Organize e acompanhe todas as suas candidaturas de estágio
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Quadro visual e lista
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Anotação de lembretes por candidatura
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Gestão de status e contatos
-                  </li>
-                </ul>
-                <Button
-                  className="w-full bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white font-bold shadow-lg"
-                  asChild
-                >
-                  <Link to="/candidaturas" onClick={handleAuthGatedClick}>
-                    Organizar Vagas
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Rover AI */}
-            <Card className="relative overflow-hidden group hover:shadow-2xl transition-shadow border-2 border-violet-400/40">
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-400/10 to-indigo-400/10 group-hover:from-violet-400/20 group-hover:to-indigo-400/20 transition-colors"></div>
-              <CardHeader className="relative">
-                <div className="h-12 w-12 bg-violet-100 dark:bg-violet-900 rounded-lg flex items-center justify-center mb-4">
-                  <BotIcon className="h-6 w-6 text-violet-600" />
-                </div>
-                <CardTitle className="text-xl text-violet-700 dark:text-violet-400">
-                  Rover - Assistente de IA
-                </CardTitle>
-                <CardDescription className="text-slate-700 dark:text-slate-200">
-                  Tire dúvidas sobre a Lei do Estágio e simule entrevistas pelo chat.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-200 mb-6">
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Interações por texto ou voz
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Navegação integrada
-                  </li>
-                  <li className="flex items-center">
-                    <Star className="h-4 w-4 text-yellow-400 mr-2" />
-                    Tire dúvidas da legislação atualizada
-                  </li>
-                </ul>
-                <Button
-                  className="w-full bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold shadow-lg"
-                  asChild
-                >
-                  <Link to="#" onClick={handleRoverClick}>
-                    Conversar com Rover
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 px-4 bg-gradient-to-br from-blue-600 via-purple-600 to-purple-700 text-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-              Por que escolher o Estagionauta?
-            </h2>
-            <p className="text-xl text-blue-100 dark:text-blue-200 max-w-2xl mx-auto">
-              Uma plataforma pensada por universitários, para universitários
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="text-center space-y-4">
-              <div className="h-16 w-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto">
-                <BotIcon className="h-8 w-8 text-purple-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-white">
-                IA para o seu currículo
-              </h3>
-              <p className="text-slate-200 dark:text-slate-100">
-                Análise de currículo e treino de entrevista com inteligência
-                artificial, pensados para quem busca estágio.
-              </p>
-            </div>
-
-            <div className="text-center space-y-4">
-              <div className="h-16 w-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto">
-                <Zap className="h-8 w-8 text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-white">
-                Tecnologia Avançada
-              </h3>
-              <p className="text-slate-200 dark:text-slate-100">
-                Ferramentas inovadoras que combinam IA, análise de dados e
-                experiência do usuário para resultados precisos.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <AuthRequiredModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-      />
+      <AuthRequiredModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
   )
 }

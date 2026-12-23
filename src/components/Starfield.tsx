@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const COLORS = ['#F472B6', '#7C3AED', '#2563EB', '#FACC15', '#FF5CA7']
+const COLORS = ['#8B7EF2', '#5B4AE4', '#463AB5', '#F5A623', '#BDB6F9']
 
 export function Starfield() {
   const canvasRef = useRef<HTMLCanvasElement>(null)

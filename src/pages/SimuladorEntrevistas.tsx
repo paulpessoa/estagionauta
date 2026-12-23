@@ -1594,7 +1594,7 @@ export default function SimuladorEntrevistas() {
                       {/* Score circle gauge */}
                       <div className="relative h-36 w-36 flex items-center justify-center rounded-full border-4 border-muted">
                         <div className="text-center">
-                          <span className="text-4xl font-extrabold bg-gradient-to-br from-foreground to-muted-foreground">
+                          <span className="text-4xl font-extrabold text-foreground">
                             {selectedSimulation.feedback.score}
                           </span>
                           <span className="text-sm font-semibold text-muted-foreground block mt-0.5">

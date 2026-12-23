@@ -18,7 +18,7 @@ The brand metaphor is a **space mission**: the student is an astronaut navigatin
 
 | Token | HSL | Hex | Usage |
 |-------|-----|-----|-------|
-| `--cosmic-indigo` | `245 58% 51%` | `#5B4AE4` | Primary brand color for CTAs, links and focus states |
+| `--cosmic-indigo` | `247 74% 59%` | `#5B4AE4` | Primary brand color for CTAs, links and focus states |
 | `--cosmic-indigo-light` | `245 80% 68%` | `#8B7EF2` | Hover states, secondary accents |
 | `--cosmic-indigo-dark` | `245 58% 40%` | `#463AB5` | Pressed states, dark mode primary |
 

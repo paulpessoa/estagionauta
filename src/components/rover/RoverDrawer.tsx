@@ -862,14 +862,14 @@ export default function RoverDrawer({ isOpen, onClose }: RoverDrawerProps) {
                 e.preventDefault();
                 handleSendMessage(inputValue);
               }}
-              className="flex-grow flex items-center gap-2 h-full"
+              className="flex-grow min-w-0 flex items-center gap-2 h-full"
             >
               <input
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Pergunte ao Rover..."
                 aria-label="Mensagem para o Rover"
-                className="bg-transparent border-0 outline-none ring-0 focus:ring-0 focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md text-sm flex-grow px-1 text-gray-900 dark:text-gray-100 disabled:opacity-50"
+                className="bg-transparent border-0 outline-none ring-0 focus:ring-0 focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md text-sm flex-grow min-w-0 px-1 text-gray-900 dark:text-gray-100 disabled:opacity-50"
                 disabled={isLoading}
                 autoFocus
               />

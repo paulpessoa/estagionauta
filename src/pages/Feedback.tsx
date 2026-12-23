@@ -106,7 +106,7 @@ export default function Feedback() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F7F7FC] flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-2 border-green-500 shadow-lg">
           <CardContent className="text-center p-8">
             <div className="mb-6 flex justify-center">
@@ -126,7 +126,7 @@ export default function Feedback() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
+    <div className="min-h-screen bg-[#F7F7FC] p-4">
       <div className="max-w-2xl mx-auto">
         <Card className="shadow-lg">
           <CardHeader className="text-center pb-6">

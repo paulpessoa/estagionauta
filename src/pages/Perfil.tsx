@@ -433,7 +433,7 @@ export default function Perfil() {
 
           {/* Experiências Profissionais */}
           <Card>
-            <CardHeader className="py-4 flex flex-row items-center justify-between">
+            <CardHeader className="py-4 flex flex-row items-center justify-between flex-wrap gap-2">
               <CardTitle className="flex items-center gap-2 text-xl">
                 <Briefcase className="h-5 w-5 text-violet-600" />
                 Experiências Profissionais
@@ -537,7 +537,7 @@ export default function Perfil() {
 
           {/* Histórico Acadêmico Detalhado */}
           <Card>
-            <CardHeader className="py-4 flex flex-row items-center justify-between">
+            <CardHeader className="py-4 flex flex-row items-center justify-between flex-wrap gap-2">
               <CardTitle className="flex items-center gap-2 text-xl">
                 <GraduationCap className="h-5 w-5 text-violet-600" />
                 Histórico Acadêmico Adicional

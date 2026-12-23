@@ -4,7 +4,7 @@
 
 This document is based on **[DESIGN.md](DESIGN.md)**, the brand and visual specification for Estagionauta, and maps it to what is currently implemented in the code (`tailwind.config.ts`, `src/index.css`, `components.json`, `src/components/ui/`).
 
-> **Status.** DESIGN.md defines the target "cosmic" identity (custom palette, Space Grotesk + Inter, dark-first). The code today runs on the **shadcn/ui default tokens (base color `slate`)** plus Tailwind palette utilities (mostly violet, indigo, blue and purple) applied per component. The brand tokens from DESIGN.md are not yet declared as CSS variables, and the app is forced to light mode. Sections 2 to 11 document both layers, and section 12 lists the gaps.
+> **Status.** The brand identity is applied to the whole site (light theme only): `src/index.css` points the shadcn tokens to the indigo `#5B4AE4`, `tailwind.config.ts` has the `brand` scale and maps the `violet`, `indigo`, `purple`, `blue`, `sky`, `cyan`, `fuchsia` and `pink` palettes to it, and Space Grotesk (headings) and Inter (body) are loaded in `index.html`. The `--cosmic-*` variables and the dark theme from DESIGN.md are still not implemented. Some tables below still describe the previous slate defaults.
 
 ## 1. Brand
 
@@ -34,7 +34,7 @@ Neutrals (`--void-*`): `950 #0A0B14`, `900 #111224`, `800 #1A1B33`, `700 #2A2B47
 
 Gradients: `--gradient-cosmic` (`#5B4AE4 → #9B59D0 → #E44D7B`, hero and CTA), `--gradient-nebula` (8% indigo/violet card shimmer), `--gradient-aurora` (`#2DB8A0 → #5B4AE4`, success/credits), `--gradient-void` (dark radial background).
 
-> Note: in DESIGN.md the HSL and hex columns are close but not identical (for example `245 58% 51%` converts to `#463ACB`, not `#5B4AE4`). Pick one as canonical when these tokens are added to `src/index.css`.
+> Note: the hex column is canonical. `#5B4AE4` is `247 74% 59%`, which is what `src/index.css` uses.
 
 ### 2.2 Implemented semantic tokens (`src/index.css`)
 

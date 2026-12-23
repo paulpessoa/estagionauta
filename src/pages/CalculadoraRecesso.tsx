@@ -457,7 +457,7 @@ export default function CalculadoraRecessoPage() {
               padding-bottom: 20px;
             }
             .header h1 {
-              color: #4f46e5;
+              color: #5B4AE4;
               margin: 0;
               font-size: 24px;
             }

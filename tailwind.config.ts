@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+const brand = {
+	50: '#F6F5FF', 100: '#EEECFF', 200: '#DEDAFD', 300: '#BDB6F9', 400: '#8B7EF2',
+	500: '#6C5CEB', 600: '#5B4AE4', 700: '#463AB5', 800: '#3B2DB5', 900: '#262063', 950: '#17163F',
+};
+
 export default {
 	darkMode: ["class"],
 	content: [
@@ -18,7 +23,14 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Inter', 'system-ui', 'sans-serif'],
+				display: ['"Space Grotesk"', 'system-ui', 'sans-serif']
+			},
 			colors: {
+				// Uma cor de marca só: as paletas frias usadas pelas telas apontam para ela
+				brand, violet: brand, indigo: brand, purple: brand, blue: brand,
+				sky: brand, cyan: brand, fuchsia: brand, pink: brand,
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

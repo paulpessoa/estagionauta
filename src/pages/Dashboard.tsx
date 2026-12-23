@@ -160,8 +160,8 @@ export default function Dashboard() {
         processing: { label: 'Processando', class: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' },
         interested: { label: 'Interesse', class: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400' },
         applied: { label: 'Candidatado', class: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' },
-        interview: { label: 'Entrevista', class: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' },
-        test: { label: 'Teste Técnico', class: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400' },
+        interview: { label: 'Entrevista', class: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
+        test: { label: 'Teste Técnico', class: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400' },
         offer: { label: 'Proposta', class: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' },
         rejected: { label: 'Finalizado/Recusado', class: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' }
     }
@@ -226,7 +226,7 @@ export default function Dashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-8">
+        <div className="min-h-screen bg-[#F7F7FC] py-8">
             <div className="max-w-7xl mx-auto p-4 space-y-8">
                 <div className="text-center md:text-left">
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 text-capitalize">
